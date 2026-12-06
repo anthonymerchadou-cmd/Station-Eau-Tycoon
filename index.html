@@ -215,7 +215,7 @@ dialog#bilan form { margin: 0; display: grid; }
 .mapbox.full #map { width: 100%; height: 100%; aspect-ratio: auto; }
 /* pupitre en tiroir (mobile) */
 .grip { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 1000px), (max-height: 600px) {
   body { padding-bottom: 200px; }
   .side { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 18; max-height: 82vh; overflow-y: auto; border-radius: 14px 14px 0 0; border-bottom: 0;
     padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px #0008;
@@ -365,7 +365,7 @@ details.sites[open] summary { margin-bottom: 6px; }
   .float { animation-duration: .01s; }
 }
 /* ================= carte plein écran, menus flottants ================= */
-html, body { height: 100%; }
+html, body { height: 100%; overflow: hidden; }
 body { padding: 0; overflow: hidden; --toph: 0px; --sidew: 440px; --sa-t: env(safe-area-inset-top, 0px); --sa-b: env(safe-area-inset-bottom, 0px); }
 body.no-side { --sidew: 0px; }
 .wrap, .main { display: block; max-width: none; margin: 0; }
@@ -397,7 +397,7 @@ body.no-side { --sidew: 0px; }
 body.no-top .top, body.no-side .side, body.no-pump .pumpbar, body.no-leg .legend, body.no-pump.no-leg .floor { display: none; }
 .toasts { left: auto; right: calc(var(--sidew) + 10px); transform: none; top: calc(var(--toph) + 58px + var(--sa-t)); bottom: auto; }
 @media (max-width: 1080px) { .top .gauge.wide { grid-column: span 2; } }
-@media (max-width: 760px) {
+@media (max-width: 1000px), (max-height: 600px) {
   body { --sidew: 0px; --peek: 172px; padding-bottom: 0; }
   body.no-side { --peek: 0px; }
   .top { left: 6px; right: 6px; padding: 8px; }
@@ -516,7 +516,7 @@ dialog#help > p { margin: 0 0 18px; color: var(--muted); }
 .steps b { display: block; font-weight: 600; margin-bottom: 2px; }
 .steps span { color: var(--muted); font-size: 13.5px; }
 .help-go { border: 0; border-radius: 999px; background: var(--water); color: #04121b; font: 600 15px var(--f-body); padding: 11px 22px; }
-@media (max-width: 760px) {
+@media (max-width: 1000px), (max-height: 600px) {
   .top .gauge { min-width: 0; padding: 3px 8px; }
   .top .gauge + .gauge::before { display: none; }
   .top .gauges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 0; }
@@ -565,7 +565,7 @@ g.tuto-hl .ring { stroke: var(--water) !important; stroke-width: 4px !important;
 .help-f { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .help-alt { border: 0; border-radius: 999px; background: var(--card-h); color: var(--fg); font: 500 14px var(--f-body); padding: 11px 18px; cursor: pointer; }
 body:not(.no-side) .toasts { right: calc(var(--sidew) + 64px); }
-@media (max-width: 760px) { .coach { right: auto; left: 6px; bottom: auto; top: calc(var(--toph, 80px) + 84px + var(--sa-t)); width: calc(100vw - 60px); } }
+@media (max-width: 1000px), (max-height: 600px) { .coach { right: auto; left: 6px; bottom: auto; top: calc(var(--toph, 80px) + 84px + var(--sa-t)); width: calc(100vw - 60px); } }
 .xfer { font-size: 13px; color: var(--muted); }
 .xfer summary { cursor: pointer; padding: 4px 0; }
 .xfer .xb { display: grid; gap: 8px; margin-top: 8px; }
@@ -596,7 +596,7 @@ button:active:not(:disabled) { transform: scale(.985); }
 .act, .tab, .ghost, .site { -webkit-tap-highlight-color: transparent; }
 @media (pointer: coarse) { .act, .tab { min-height: 44px; } .ghost { min-height: 36px; } }
 /* ===== v13 : mobile ===== */
-@media (max-width: 760px) {
+@media (max-width: 1000px), (max-height: 600px) {
   body { --peek: 128px; }
   body.dr1 { --peek: 46vh; } body.dr2 { --peek: 86vh; }
   @supports (height: 1dvh) { body.dr1 { --peek: 46dvh; } body.dr2 { --peek: 86dvh; } }
@@ -2028,7 +2028,7 @@ const svg = $("map");
 let vb = { x: 950, y: 700, w: 800 }, anim = null;
 let showFlow = false, showPres = false, suppressClick = false, hintTarget = null;
 let AR = 0.7; // hauteur / largeur de la vue
-const isMob = () => matchMedia("(max-width: 760px)").matches;
+const isMob = () => matchMedia("(max-width: 1000px), (max-height: 600px)").matches;
 let drLvl = 0, swiped = false;
 function peekPx() { if (!isMob() || document.body.classList.contains("no-side")) return 0; return [128, innerHeight * 0.46, innerHeight * 0.86][drLvl] || 0; }
 function bounds() {
@@ -2370,7 +2370,7 @@ function renderAlerts() {
 function select(kind, id, focus) {
   sel = { kind, id };
   if (uiHidden.side && kind !== "region") { uiHidden.side = false; applyUI(); }
-  if (matchMedia("(max-width: 760px)").matches) setDrawer(Math.max(drLvl, 1));
+  if (matchMedia("(max-width: 1000px), (max-height: 600px)").matches) setDrawer(Math.max(drLvl, 1));
   showTab("tab-sel");
   panelSig = ""; refresh(true);
   if (focus && kind === "node") focusOn(NODES[id].x, NODES[id].y);
@@ -3093,7 +3093,7 @@ function tutoShow() {
   box.innerHTML = `<div class="ch-h"><span>Tutoriel · ${tuto + 1} / ${TUTO.length}</span><button type="button" class="ch-x" id="ch-skip">Passer</button></div><b>${S.t}</b><p>${S.x}</p>${S.next ? `<button type="button" class="help-go ch-n" id="ch-next">${S.next}</button>` : `<span class="ch-w">À toi : fais l'action indiquée.</span>`}`;
   $("ch-skip").onclick = tutoEnd; if (S.next) $("ch-next").onclick = tutoNext;
   if (S.node) { const n = NODES[S.node]; focusOn(n.x, n.y); }
-  if (S.el && !S.node && matchMedia("(max-width: 760px)").matches && !document.querySelector("#speed").contains(S.el() || document.body)) setDrawer(true);
+  if (S.el && !S.node && matchMedia("(max-width: 1000px), (max-height: 600px)").matches && !document.querySelector("#speed").contains(S.el() || document.body)) setDrawer(true);
   tutoSave(tuto); tutoTick();
 }
 function tutoTick() {
@@ -3112,7 +3112,7 @@ const UI_KEY = "station-eau-ui", PANES = ["top", "side", "pump", "leg"];
 let uiHidden = {};
 function loadUI() {
   try { uiHidden = JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch (e) { uiHidden = {}; }
-  if (!Object.keys(uiHidden).length && matchMedia("(max-width: 760px)").matches) uiHidden = { leg: true, pump: true };
+  if (!Object.keys(uiHidden).length && matchMedia("(max-width: 1000px), (max-height: 600px)").matches) uiHidden = { leg: true, pump: true };
   applyUI();
 }
 function applyUI() {
@@ -3188,7 +3188,7 @@ function wire() {
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]")) return;
     if (e.code === "Space") { e.preventDefault(); setSpeed(speed ? 0 : (prevSpeed || 1)); return; }
     if (["1", "2", "3"].includes(e.key)) { setSpeed([1, 3, 6][+e.key - 1]); return; }
-    if (e.key === "Escape") { if (sel.kind !== "node" || sel.id !== "domme") { select("node", "domme"); } if (matchMedia("(max-width: 760px)").matches) setDrawer(false); return; }
+    if (e.key === "Escape") { if (sel.kind !== "node" || sel.id !== "domme") { select("node", "domme"); } if (matchMedia("(max-width: 1000px), (max-height: 600px)").matches) setDrawer(false); return; }
     if (e.key === "?") { $("help").showModal(); return; }
     const k = { i: "top", p: "side", h: "pump", l: "leg" }[e.key.toLowerCase()];
     if (k && !e.ctrlKey && !e.metaKey && !e.altKey) { uiHidden[k] = !uiHidden[k]; applyUI(); }
@@ -3198,7 +3198,7 @@ function wire() {
   $("z-help").onclick = () => $("help").showModal();
   $("help").addEventListener("close", () => { if (helpPaused) { helpPaused = false; setSpeed(prevSpeed || 1); } });
   new MutationObserver(() => { if ($("help").open && speed && !helpPaused) { helpPaused = true; setSpeed(0); } }).observe($("help"), { attributes: true, attributeFilter: ["open"] });
-  if (matchMedia("(max-width: 760px)").matches && uiHidden.drawer) setDrawer(uiHidden.drawer); else setDrawer(0);
+  if (matchMedia("(max-width: 1000px), (max-height: 600px)").matches && uiHidden.drawer) setDrawer(uiHidden.drawer); else setDrawer(0);
   { let y0 = null; const g = $("grip"); window.__sw = () => swiped; g.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; swiped = false; }, { passive: true }); g.addEventListener("touchend", e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (Math.abs(dy) > 24) { swiped = true; setDrawer(drLvl + (dy < 0 ? 1 : -1)); } }, { passive: true }); }
   $("help-tuto").onclick = () => { $("help").close(); tutoStart(0); };
   const ts = tutoAuto(); if (ts >= 0) setTimeout(() => tutoStart(ts), 500);
