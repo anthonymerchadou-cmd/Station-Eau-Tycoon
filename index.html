@@ -2038,14 +2038,11 @@ function bounds() {
   /* laisse la place aux menus flottants (pupitre à droite, indicateurs en haut) */
   const mb = $("mapbox"), W = mb.clientWidth || 1, Hh = mb.clientHeight || 1, cs = getComputedStyle(document.body);
   const fx = Math.min(0.6, (parseFloat(cs.getPropertyValue("--sidew")) || 0) / W), fy = Math.min(0.4, ((parseFloat(cs.getPropertyValue("--toph")) || 0) + 44) / Hh);
-  const fb = Math.min(0.5, peekPx() / Hh);
+  const fb = Math.min(0.5, Math.max(peekPx(), 90) / Hh);
   x1 += (x1 - x0) * fx / (1 - fx); { const bh = y1 - y0; y0 -= bh * fy / (1 - fy); y1 += bh * fb / (1 - fb); }
   let w = x1 - x0, h = y1 - y0;
   if (w / h < 1 / AR) { const nw = h / AR; x0 -= (nw - w) / 2; w = nw; } else { const nh = w * AR; y0 -= (nh - h) / 2; h = nh; }
-  if (w > WORLD.w) { w = WORLD.w; h = w * AR; }
-  if (h > WORLD.h) { h = WORLD.h; w = h / AR; }
-  x0 = Math.max(0, Math.min(WORLD.w - w, x0)); y0 = Math.max(0, Math.min(WORLD.h - h + h * fb * 0.8, y0));
-  return { x: x0, y: y0, w, h };
+    return { x: x0, y: y0, w, h };
 }
 function applyVB() {
   const B = bounds();
