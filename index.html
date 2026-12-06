@@ -625,6 +625,36 @@ button:active:not(:disabled) { transform: scale(.985); }
   .node .hit { r: calc(34px * var(--ns, 1)); }
   .edge .hit { stroke-width: calc(40px * var(--ns, 1)); }
 }
+/* ===== v16 : panneau par thèmes + dock permanent ===== */
+.side { display: flex !important; flex-direction: column; overflow: hidden !important; }
+body.no-side .side { display: none !important; }
+.side > .hint, .side > .tabs, .side > .grip, .side > .dock { flex: none; }
+.side > .pane:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; align-content: start; }
+.side > .pane.list:not([hidden]) { display: grid; }
+.dock { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; max-height: 42%; overflow-y: auto; align-items: flex-start; }
+.dock > details.xfer { background: var(--card); border-radius: 999px; padding: 0 12px; }
+.dock > details.xfer > summary { padding: 6px 0; font-weight: 500; list-style: none; cursor: pointer; }
+.dock > details.xfer > summary::-webkit-details-marker { display: none; }
+.dock > details.xfer[open] { flex: 1 1 100%; border-radius: 14px; padding: 0 12px 10px; }
+.xfer .foot { font-size: 12px; margin-top: 6px; }
+.side > .hint { padding: 8px 12px; gap: 4px; }
+.side > .hint span { font-size: 13px; line-height: 1.4; }
+.dock .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 13px; }
+.dock .stats > div { display: flex; justify-content: space-between; gap: 8px; }
+.floor .pumpbar { display: none; }
+details.box > summary { padding: 10px 12px; }
+.pane > details.box { background: var(--card); border-radius: 14px; }
+.pane > details.box[open] { padding-bottom: 2px; }
+/* notifications : jamais sur les boutons de la carte */
+body .toasts { left: auto; right: calc(var(--sidew) + 64px); transform: none; top: auto; bottom: 56px; width: min(300px, calc(100vw - var(--sidew) - 140px)); pointer-events: none; }
+body .toasts .toast { pointer-events: auto; padding: 7px 11px; font-size: 13px; }
+body .toasts .toast:nth-last-child(n+4) { display: none; }
+.coach { bottom: auto; top: calc(var(--toph) + 70px); }
+@media (max-width: 1000px), (max-height: 600px) {
+  body .toasts { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(var(--peek) + 12px + var(--sa-b)); width: min(86vw, 320px); }
+  body.dr1 .toasts, body.dr2 .toasts { bottom: calc(var(--peek) + 12px + var(--sa-b)); }
+  .dock { max-height: 55%; }
+}
 </style>
 </head>
 <body>
@@ -713,17 +743,6 @@ button:active:not(:disabled) { transform: scale(.985); }
         <span class="pipes">Conduite <b style="background:var(--water-deep)"></b>libre <b style="background:var(--warn)"></b>chargée <b style="background:var(--bad)"></b>saturée <b style="background:var(--inter)"></b>interconnexion</span>
         <span class="ramp">0 m <b></b> 350 m</span>
       </div>
-      <div class="pumpbar">
-        <div class="stats">
-          <div><span>Volume distribué</span><span class="num" id="s-vol">0 m³</span></div>
-          <div><span>Recettes totales</span><span class="num" id="s-earn">0 €</span></div>
-          <div><span>Habitants desservis</span><span class="num" id="s-pop">0</span></div>
-          <div><span>Canalisations</span><span class="num" id="s-km">0 km</span></div>
-          <div><span>Territoires</span><span class="num" id="s-reg">1 / 5</span></div>
-          <div><span>Volume perdu</span><span class="num" id="s-lost">0 m³</span></div>
-          <div><span>Rendement (année)</span><span class="num" id="s-rend">—</span></div>
-        </div>
-      </div>
       </div>
     </section>
 
@@ -744,10 +763,18 @@ button:active:not(:disabled) { transform: scale(.985); }
       <div id="pane-up" class="pane list" role="tabpanel" hidden></div>
       <div id="pane-log" class="pane" role="tabpanel" hidden></div>
       <div id="pane-bud" class="pane" role="tabpanel" hidden></div>
-      <div class="foot">
-        <span id="save-state">Sauvegarde automatique dans ce navigateur</span>
-        <div class="confirm" id="reset-zone"></div>
-      </div>
+      <div class="dock" id="dock">
+      <details class="xfer" id="stats-d"><summary>Statistiques</summary><div class="xb">
+<div class="stats">
+          <div><span>Volume distribué</span><span class="num" id="s-vol">0 m³</span></div>
+          <div><span>Recettes totales</span><span class="num" id="s-earn">0 €</span></div>
+          <div><span>Habitants desservis</span><span class="num" id="s-pop">0</span></div>
+          <div><span>Canalisations</span><span class="num" id="s-km">0 km</span></div>
+          <div><span>Territoires</span><span class="num" id="s-reg">1 / 5</span></div>
+          <div><span>Volume perdu</span><span class="num" id="s-lost">0 m³</span></div>
+          <div><span>Rendement (année)</span><span class="num" id="s-rend">—</span></div>
+        </div>
+      </div></details>
       <details class="xfer" id="prefs">
         <summary>Réglages</summary>
         <div class="xb">
@@ -768,8 +795,14 @@ button:active:not(:disabled) { transform: scale(.985); }
           <textarea id="x-code" rows="3" spellcheck="false" placeholder="Colle ici un code de sauvegarde, puis clique sur « Charger ce code »"></textarea>
           <div class="xr"><button class="ghost" type="button" id="x-copy">Copier le code</button><button class="ghost danger" type="button" id="x-load">Charger ce code</button></div>
           <p class="note" id="x-msg" aria-live="polite"></p>
+      <div class="foot">
+        <span id="save-state">Sauvegarde automatique dans ce navigateur</span>
+        <div class="confirm" id="reset-zone"></div>
+      </div>
         </div>
       </details>
+
+      </div>
     </section>
   </div>
 </div>
@@ -1082,7 +1115,7 @@ const UPGRADES = [
   { id: "usine", br: "gd", pre: ["ir"], name: "Usine de potabilisation centrale", desc: "Production des stations +20 %, plus de goût de chlore", cost: 8e6, prod: 1.2, req: s => s.regions.length >= 4, ct: "4 territoires" },
   { id: "jn", br: "gd", pre: ["l2"], name: "Jumeau numérique du réseau", desc: "Les fuites invisibles sont localisées en 12 h, et 40 % de fuites en moins", cost: 1.5e7, req: s => s.regions.length >= 3, ct: "3 territoires" },
   { id: "fin", br: "gd", pre: ["ir", "usine", "jn"], name: "Grand prix de l'eau de France", desc: "La consécration : la concession d'excellence", cost: 6e7, req: s => s.regions.length >= 5 && s.years.length >= 6, ct: "5 territoires et 6 bilans" },
-  { id: "q2", br: "ab", name: "Filtration membranaire", desc: "Plus d'eau trouble après les orages", cost: 120000, req: s => s.total >= 60000, ct: "60 k€ de recettes cumulées" },
+  { id: "q2", br: "ab", name: "Filtration membranaire", desc: "Membranes : l'eau traitée est quasi sans turbidité, même après les orages", cost: 120000, req: s => s.total >= 60000, ct: "60 k€ de recettes cumulées" },
 ];
 const UP_BY_ID = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
 
@@ -1117,7 +1150,7 @@ function fresh() {
     money: 250, total: 0, volume: 0, lost: 0, clicks: 0, leaksFixed: 0, drops: 0, played: 6, events_seen: 0,
     regions: ["noir"], auto: [],
     built: { st_domme: 1, ch_domme: 1 }, pipes: { "st_domme|ch_domme": 0, "ch_domme|domme": 0 },
-    ups: [], missions: [], boost: {}, prv: {}, hmt: {}, energy: 0, ruptures: 0, pv: 1, pn: {}, stop: {}, pipeT: {}, cl: {}, rechlo: {}, reprise: {}, amode: {}, alo: {}, ahi: {}, arun: {}, crews: 1, jobs: [], hist: [], ars: [], years: [], nextArs: 48, yr: null, pop, sat: {}, stock: { ch_domme: 100 }, leaks: [], events: [],
+    ups: [], missions: [], boost: {}, prv: {}, hmt: {}, energy: 0, ruptures: 0, pv: 1, pn: {}, stop: {}, pipeT: {}, cl: {}, rechlo: {}, reprise: {}, amode: {}, alo: {}, ahi: {}, arun: {}, coag: {}, turbm: {}, sed: {}, rcl: {}, crews: 1, jobs: [], hist: [], ars: [], years: [], nextArs: 48, yr: null, pop, sat: {}, stock: { ch_domme: 100 }, leaks: [], events: [],
     diff: 1, evlog: [], won: false,
     hidden: [], claims: [], searchQ: [], faults: {}, tx: {}, meter: {}, nappe: {}, imp: {}, dspMod: 0, prio: null,
     rate: 0, served: 1, savedAt: Date.now(),
@@ -1165,7 +1198,7 @@ function stFactor(id) {
   let f = 1;
   if (n.src === "riviere" && !(has("s3") && s === 1)) f *= SEASONS[s].river;
   if (n.region === "quercy" && s === 1) f *= 0.7;
-  if (eventOn("turbidite", id)) f *= 0.4;
+  if (turbOut(id) > NTU_BAD) f *= 0.4;
   if (eventOn("nitrates", id)) f *= 0.5;
   if (n.src === "riviere" && eventOn("secheresse")) f *= 0.75;
   if (n.src === "nappe") f *= nappeF(id);
@@ -1366,6 +1399,7 @@ function simStep(dt) {
   live.del = delivered; live.dem = demTot;
   live.hid = {}; Object.entries(hidArc).forEach(([eid, a]) => { live.hid[eid] = a.f; state.lost += a.f * dt; });
   live.impT = {}; let impV = 0; Object.entries(impArc).forEach(([id, a]) => { live.impT[id] = a.f; impV += a.f; });
+  TOWERS.forEach(t => { if (isBuilt(t.id) && lvl(t.id)) state.sed[t.id] = Math.min(1, (state.sed[t.id] || 0) + dt / 6000); });
   STATIONS.forEach(st => {
     if (st.src !== "nappe" || !isBuilt(st.id) || !lvl(st.id)) return;
     const cap = stBase(st.id) * lvl(st.id), L = state.nappe[st.id] ?? 1;
@@ -1376,7 +1410,9 @@ function simStep(dt) {
   let kw = 0, chl = 0;
   const tf = KWH * elecTariff(), sm = (o, k, v) => o[k] = (o[k] ?? v) + (v - (o[k] ?? v)) * Math.min(1, dt * 0.3);
   live.enSt ||= {}; live.clSt ||= {}; live.enBo ||= {}; live.enRe ||= {};
-  STATIONS.forEach(st => { if (!isBuilt(st.id)) return; const q = live.stUse[st.id] || 0; kw += q * hmt(st.id); chl += q * clOf(st.id) * 0.03; sm(live.enSt, st.id, q * hmt(st.id) * tf); sm(live.clSt, st.id, q * clOf(st.id) * 0.03); });
+  STATIONS.forEach(st => { if (!isBuilt(st.id)) return; const q = live.stUse[st.id] || 0; kw += q * hmt(st.id); chl += q * clOf(st.id) * 0.03 + q * coagDose(st.id) * COAG_COST; sm(live.enSt, st.id, q * hmt(st.id) * tf); sm(live.clSt, st.id, q * clOf(st.id) * 0.03 + q * coagDose(st.id) * COAG_COST); });
+  live.clRe ||= {};
+  TOWERS.forEach(t => { if (!state.rechlo[t.id]) return; const v = (live.twOut[t.id] || 0) * rclOf(t.id) * 0.03; chl += v; sm(live.clRe, t.id, v); });
   TOWNS.forEach(t => { if (!state.boost[t.id]) return; const v = (live.town[t.id]?.del || 0) * state.boost[t.id]; kw += v; sm(live.enBo, t.id, v * tf); });
   TOWERS.forEach(t => { if (!state.reprise[t.id]) return; const H = fillHead(compOf[t.id]); const v = (live.twIn[t.id] || 0) * (Math.max(0, NODES[t.id].alt + TOWER_H - (H ?? 0)) / 10 + 1); kw += v; sm(live.enRe, t.id, v * tf); });
   const enRate = kw * KWH * elecTariff();
@@ -1405,15 +1441,40 @@ function simStep(dt) {
 const CL_DEF = 0.4;
 const clOf = id => state.cl[id] ?? CL_DEF;
 function compKm(c) { return Object.keys(state.pipes).filter(eid => compOf[EDGE_BY_ID[eid].a] === c).reduce((a, eid) => a + EDGE_BY_ID[eid].km, 0); }
+/* ---------- turbidité ---------- */
+const NTU_OK = 0.5, NTU_BAD = 1, COAG_COST = 0.0015, TURBM_COST = 900;
+const rawTurb = id => {
+  const n = NODES[id]; let t = n.src === "nappe" ? 0.3 : 3;
+  t *= [1.5, 0.6, 1.8, 1.2][seasonIdx()];
+  if (eventOn("turbidite", id)) t *= 10;
+  return t;
+};
+const coagNeed = id => 3 + rawTurb(id);
+const coagDose = id => state.turbm[id] ? Math.min(60, coagNeed(id) * 1.15) : (state.coag[id] ?? 10);
+const turbOut = id => { const raw = rawTurb(id), r = Math.min(1, coagDose(id) / coagNeed(id)); return raw * (1 - (has("q2") ? 0.995 : 0.985) * r); };
+const rclOf = id => state.rcl[id] ?? 0.15;
+const cleanCost = id => 500 * NODES[id].scale;
+function tapTurb(c) {
+  if (!c || !c.stations.length) return 0;
+  let q = 0, w = 0;
+  c.stations.forEach(st => { if (!lvl(st)) return; const k = (live.stUse[st] || 0) + 0.01; q += k * turbOut(st); w += k; });
+  if (!w) return 0;
+  const sed = c.towers.length ? c.towers.reduce((a, t) => a + (state.sed[t] || 0), 0) / c.towers.length : 0;
+  let sat = 0; try { sat = compInfo(c).sat.length; } catch (e) {}
+  return q / w + 0.015 * Math.sqrt(compKm(c)) + 0.9 * sed * sed + 0.12 * sat;
+}
+function buyTurbm(id) { if (state.turbm[id] || !spend(TURBM_COST)) return; state.turbm[id] = true; toast("Turbidimètre posé", `${NODES[id].name} règle seule sa dose de coagulant.`, "good"); panelSig = ""; refresh(true); }
+function cleanTower(id) { if (!spend(cleanCost(id))) return; state.sed[id] = 0; toast("Cuve nettoyée", `${NODES[id].name} : dépôts évacués, eau claire.`, "good"); panelSig = ""; refresh(true); }
 function residual(c) {
   if (!c || !c.stations.length) return 0;
   let q = 0, w = 0;
-  c.stations.forEach(st => { if (!lvl(st)) return; const k = (live.stUse[st] || 0) + 0.01; q += k * clOf(st); w += k; });
+  let tw = 0;
+  c.stations.forEach(st => { if (!lvl(st)) return; const k = (live.stUse[st] || 0) + 0.01; q += k * clOf(st); tw += k * turbOut(st); w += k; });
   if (!w) return 0;
-  const nr = c.towers.filter(t => state.rechlo[t]).length;
+  const nr = c.towers.filter(t => state.rechlo[t]).length, rb = c.towers.reduce((a, t) => a + (state.rechlo[t] ? rclOf(t) : 0), 0) * 0.6;
   const stock = c.towers.reduce((a, t) => a + (state.stock[t] || 0), 0), flow = c.towns.reduce((a, t) => a + (live.town[t]?.del || 0), 0);
   const stay = 0.006 * Math.min(10, stock / Math.max(1, flow));
-  return Math.max(0, q / w - (0.05 * Math.sqrt(compKm(c) / (1 + nr)) + stay) * (has("uv") ? 0.5 : 1));
+  return Math.max(0, q / w + rb - 0.03 * Math.min(10, tw / w) - (0.05 * Math.sqrt(compKm(c) / (1 + nr)) + stay) * (has("uv") ? 0.5 : 1));
 }
 const qzone = r => r < (has("uv") ? 0.05 : 0.1) ? "lo" : r <= 0.5 ? "ok" : "hi";
 const restricted = id => state.events.some(e => e.type === "restriction" && e.until > state.played && e.towns.includes(id));
@@ -1427,6 +1488,10 @@ function arsCheck() {
       ok = false; txt = "Non conforme : bactéries";
       state.events.push({ type: "restriction", id: Math.random().toString(36).slice(2, 8), towns, name: c.name, until: state.played + 24 });
       toast("Analyse ARS non conforme", `Réseau de ${c.name} : chlore trop faible (${fmt(r, 2)} mg/L). Eau à faire bouillir pendant 24 h.`, "bad"); alertSig = "";
+    } else if (tapTurb(c) > NTU_BAD && Math.random() < 0.7 && !state.events.some(e => e.type === "restriction" && e.name === c.name && e.until > state.played)) {
+      ok = false; txt = "Non conforme : turbidité";
+      state.events.push({ type: "restriction", id: Math.random().toString(36).slice(2, 8), towns, name: c.name, until: state.played + 24 });
+      toast("Analyse ARS non conforme", `Réseau de ${c.name} : eau trouble (${fmt(tapTurb(c), 1)} NTU). Eau à ne pas consommer pendant 24 h.`, "bad"); alertSig = "";
     } else if (z === "hi") {
       ok = false; txt = "Goût de chlore";
       towns.forEach(t => state.sat[t] = Math.max(0, (state.sat[t] ?? 1) - 0.12));
@@ -1601,7 +1666,7 @@ function checkFaults() {
 /* réclamations des abonnés */
 const CLAIM = {
   fuite: ["Fuite dans la rue", "les équipes s'en occupent"],
-  trou: ["Eau trouble", "résous l'incident en cours"],
+  trou: ["Eau trouble", "renforce la coagulation, nettoie les cuves"],
   pres: ["Pression trop faible", "surpresseur ou château d'eau plus haut"],
   coup: ["Manque d'eau", "plus de production, de stockage ou un plus gros diamètre"],
   chl: ["Goût de chlore", "baisse le dosage de la station"],
@@ -1610,7 +1675,7 @@ const CL_TYPES = Object.keys(CLAIM);
 function hasIssue(id, type) {
   if (!served(id)) return false;
   const c = compOf[id];
-  return type === "fuite" ? !!c.leaky : type === "trou" ? (restricted(id) || c.stations.some(st => eventOn("turbidite", st)))
+  return type === "fuite" ? !!c.leaky : type === "trou" ? (restricted(id) || tapTurb(c) > NTU_OK)
     : type === "pres" ? pressure(id) < P_OK : type === "coup" ? (state.sat[id] ?? 1) < 0.88 : qzone(residual(c)) === "hi";
 }
 let nextClaimAt = 0;
@@ -1736,7 +1801,7 @@ let budSig = "";
 function renderBudget() {
   const pane = $("pane-bud"); if (pane.hidden) return;
   const eh = v => eur(v) + "/h", neg = v => v < 0.05 ? "0 €" : "−" + eur(v), tot = o => Object.values(o || {}).reduce((a, v) => a + v, 0);
-  const sales = live.gross || 0, en = tot(live.enSt), bo = tot(live.enBo), re = tot(live.enRe), cl = tot(live.clSt), pay = live.pay || 0, imp = live.impC || 0;
+  const sales = live.gross || 0, en = tot(live.enSt), bo = tot(live.enBo), re = tot(live.enRe), cl = tot(live.clSt) + tot(live.clRe || {}), pay = live.pay || 0, imp = live.impC || 0;
   const cost = en + bo + re + cl + pay + imp, net = sales - cost, Y = state.yr || {};
   const sig = JSON.stringify([state.crews, state.jobs.length, Object.keys(state.boost), Object.keys(state.reprise), state.stop, STATIONS.filter(st => isBuilt(st.id)).length]);
   const row = (k, v, cls = "") => `<tr><td style="font-family:var(--f-body)">${k}</td><td class="${cls}" style="text-align:right">${v}</td></tr>`;
@@ -2521,19 +2586,22 @@ const pgauge = () => `<div class="pg" aria-hidden="true"><div class="pg-track"><
   <div class="pg-sc"><span>0</span><span style="left:${P_OK / PG_MAX * 100}%">${fmt(P_OK, 1)}</span><span style="left:${P_HI / PG_MAX * 100}%">${P_HI}</span><span style="left:${P_MAX / PG_MAX * 100}%">${P_MAX}</span><span style="left:100%">${PG_MAX} bar</span></div>`;
 const slider = (key, id, label, min, max, val, pre, note, step = 0.5, unit = bar) => `<div class="rg"><div class="bar-l"><span>${label}</span><span class="num" data-f="v-${key}">${pre}${unit(val)}</span></div>
   <input type="range" data-set="${key}" data-id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}">${note ? `<p class="note">${note}</p>` : ""}</div>`;
-const closedBox = new Set(["auto", "chl", "imp"]);
-const openBox = k => closedBox.has(k) ? "" : "open";
-document.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.k) d.open ? closedBox.delete(d.dataset.k) : closedBox.add(d.dataset.k); }, true);
+const openSet = new Set(["t-ap", "s-prod", "w-stock", "e-ap", "pipes-b"]);
+const openBox = k => openSet.has(k) ? "open" : "";
+const S = (k, t) => `<details class="box" data-k="${k}" ${openBox(k)}><summary>${t}</summary><div class="bx">`;
+const X = "</div></details>";
+document.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.k) d.open ? openSet.add(d.dataset.k) : openSet.delete(d.dataset.k); }, true);
 const stopBtn = id => state.stop[id]
   ? `<button class="act primary" data-act="stopst" data-id="${id}" type="button"><span class="t">Remettre la station en service<span class="d">Station arrêtée : elle ne produit rien et ne coûte rien</span></span><span class="c">Démarrer</span></button>`
   : `<button class="act" data-act="stopst" data-id="${id}" type="button"><span class="t">Mettre la station à l'arrêt<span class="d">Plus de production, plus d'énergie ni de chlore à payer</span></span><span class="c">Arrêter</span></button>`;
 const mgl = v => fmt(v, 2) + " mg/L";
+const mg0 = v => fmt(v, 0) + " mg/L";
 const pc0 = v => Math.round(v) + " %";
 const kpi = (k, f) => `<div class="kpi"><div class="k">${k}</div><div class="v num" data-f="${f}"></div></div>`;
 function pipeRows(id) {
   const rows = incident(id).filter(e => unlocked(e.a) && unlocked(e.b) && (isPiped(e.id) || e.inter || nodeActive(e.a) || nodeActive(e.b) || isBuilt(other(e, id))));
   if (!rows.length) return "";
-  return `<h2>Canalisations</h2><div class="list">` + rows.map(e => {
+  return S(lvl(id) ? "pipes" : "pipes-b", "Canalisations") + `<div class="list">` + rows.map(e => {
     const o = NODES[other(e, id)], leak = state.leaks.includes(e.id);
     if (leak) return `<button class="act danger" data-act="repair" data-id="${e.id}" type="button"><span class="t">Fuite vers ${o.name}<span class="d">Rendre prioritaire (les équipes y vont déjà seules)</span></span><span class="c">Réparer</span></button>`;
     if (isPiped(e.id)) return `<button class="act${e.inter ? " interb" : ""}" data-act="sel-edge" data-id="${e.id}" type="button"><span class="t">${e.inter ? "Interconnexion vers " : "Vers "}${o.name}<span class="d">DN${DN[pipeLvl(e.id)].dn} · <span data-f="use:${e.id}"></span></span></span><span class="c" style="color:var(--water)">Détails</span></button>`;
@@ -2541,7 +2609,7 @@ function pipeRows(id) {
     if (blk) return `<button class="act interb" data-act="sel-edge" data-id="${e.id}" type="button"><span class="t">Interconnexion vers ${o.name}<span class="d">${blk}</span></span><span class="c" style="color:var(--inter)">Verrouillée</span></button>`;
     const c = pipeCostDN(e, newPipeDN(e));
     return `<button class="act${e.inter ? " interb" : ""}" data-act="pipe" data-id="${e.id}" data-cost="${c}" type="button"><span class="t">${e.inter ? "Interconnexion vers " : "Vers "}${o.name}<span class="d">${fmt(e.km, 1)} km · dénivelé ${Math.abs(NODES[e.a].alt - NODES[e.b].alt)} m · DN${DN[newPipeDN(e)].dn}</span></span><span class="c">${eur(c)}</span></button>`;
-  }).join("") + `</div>`;
+  }).join("") + `</div>` + X;
 }
 function head(chip, title, sub) { return `<div class="sel-head"><span class="chip">${chip}</span><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ""}</div>`; }
 function endsList(A, B) { return `<div class="list"><button class="act" data-act="sel-node" data-id="${A.id}" type="button"><span class="t">${A.name}</span><span class="c">Voir</span></button><button class="act" data-act="sel-node" data-id="${B.id}" type="button"><span class="t">${B.name}</span><span class="c">Voir</span></button></div>`; }
@@ -2595,17 +2663,19 @@ function panelHTML() {
       if (blk) return h + `<div class="status lock">${blk}.</div>` + endsList(A, B);
       return h + `<button class="act primary" data-act="pipe" data-id="${e.id}" data-cost="${c}" type="button"><span class="t">Poser la conduite DN${DN[dn].dn}<span class="d">Fonte ductile, tranchée et remblai</span></span><span class="c">${eur(c)}</span></button>` + endsList(A, B);
     }
-    h += `<div class="kpis">${kpi("Diamètre", "dn")}${kpi("Capacité", "cap")}${kpi("Débit actuel", "flow")}${kpi("Sens", "dir")}</div>
+    h += S("e-ap", "Aperçu") + `<div class="kpis">${kpi("Diamètre", "dn")}${kpi("Capacité", "cap")}${kpi("Débit actuel", "flow")}${kpi("Sens", "dir")}</div>
       <div><div class="bar-l"><span>Charge de la conduite</span><span class="num" data-f="usep"></span></div><div class="bar"><i data-w="usew" data-color="usec"></i></div></div>`;
     h += `<div class="kpis">${kpi("Classe de pression", "pn")}${kpi("Âge · état", "age")}</div>`;
     if (leak && state.jobs.some(j => j.eid === e.id)) h += `<div class="status mid" data-f="job"></div>`;
     else if (leak && state.prio === e.id) h += `<div class="status mid">Intervention prioritaire : la prochaine équipe libre viendra ici.</div>`;
     else if (leak) h += `<div class="status bad">Fuite en attente : les équipes la répareront dès qu'elles seront libres.</div><button class="act danger" data-act="repair" data-id="${e.id}" type="button"><span class="t">Rendre prioritaire<span class="d">La prochaine équipe libre viendra ici en premier</span></span><span class="c">Gratuit</span></button>`;
+    h += X + S("e-wear", "Entretien et usure");
     if (pnOf(e.id) < PN.length - 1) { const t = pnOf(e.id) + 1, c = pipeCostDN(e, l) * PN[t].k; h += `<button class="act" data-act="pn" data-id="${e.id}" data-cost="${c}" type="button"><span class="t">Renforcer en PN${PN[t].pn}<span class="d">Supporte ${PN[t].max} bars côté ville (au lieu de ${PN[t - 1].max})</span></span><span class="c">${eur(c)}</span></button>`; }
     h += `<button class="act" data-act="renew" data-id="${e.id}" data-cost="${renewCost(e.id)}" type="button"><span class="t">Renouveler la conduite<span class="d">Tuyaux neufs : l'usure repart à zéro</span></span><span class="c">${eur(renewCost(e.id))}</span></button>`;
+    h += X + S("e-size", "Capacité");
     if (l < DN.length - 1) h += `<button class="act primary" data-act="upsize" data-id="${e.id}" data-cost="${pipeCostDN(e, l + 1)}" type="button"><span class="t">Passer en DN${DN[l + 1].dn}<span class="d">Capacité ${DN[l].cap} → ${DN[l + 1].cap} m³/h</span></span><span class="c">${eur(pipeCostDN(e, l + 1))}</span></button>`;
     else h += `<div class="status ok">Diamètre maximal atteint (DN600).</div>`;
-    return h + endsList(A, B);
+    return h + X + endsList(A, B);
   }
   const n = NODES[sel.id], l = lvl(n.id);
   if (!unlocked(n.id)) return head("Territoire verrouillé", n.name, null) + regionCard(REG[n.region], false);
@@ -2614,18 +2684,17 @@ function panelHTML() {
       + `<div class="status" data-f="status" data-cls="statuscls"></div>
       ${(() => { const cl = state.claims.find(c => c.town === n.id); return cl ? `<div class="status mid"><b>Réclamation : ${CLAIM[cl.type][0].toLowerCase()}</b> · à régler avant <span data-f="cltime"></span> (${CLAIM[cl.type][1]}).</div><button class="act" data-act="geste" data-id="${n.id}" data-cost="${gesteCost(n.id)}" type="button"><span class="t">Geste commercial<span class="d">Un avoir sur la facture clôt la réclamation tout de suite</span></span><span class="c">${eur(gesteCost(n.id))}</span></button>` : ""; })()}
       ${(() => { const b = BIGS.filter(x => x.town === n.id); return b.length ? `<div class="status"><b>Gros consommateurs</b> (facturés 40 % plus cher) : ${b.map(x => `${x.name} (${x.s < 0 ? "toute l'année" : SEASONS_N[x.s]}, +${Math.round(x.add * 100)} % de demande)`).join(", ")}.</div>` : ""; })()}
-      <div class="kpis">${kpi("Habitants", "pop")}${kpi("Maximum", "popmax")}${kpi("Demande actuelle", "dem")}${kpi("Eau livrée", "got")}${kpi("Pression", "pres")}${kpi("Réseau", "net")}</div>
+      ${S("t-ap", "Aperçu de la ville")}<div class="kpis">${kpi("Habitants", "pop")}${kpi("Maximum", "popmax")}${kpi("Demande actuelle", "dem")}${kpi("Eau livrée", "got")}${kpi("Pression", "pres")}${kpi("Réseau", "net")}</div>
       <div><div class="bar-l"><span>Satisfaction (moyenne)</span><span class="num" data-f="sat"></span></div><div class="bar sat"><i data-w="satw"></i></div></div>
       <p class="note">Au-dessus de 97 %, la ville gagne des habitants ; en dessous de 60 %, elle en perd.</p>
-      <div class="kpis">${kpi("Chlore au robinet", "clr")}${kpi("Dernière analyse ARS", "arsl")}</div>
-      <h2>Pression</h2>
-      ${pgauge()}
+      ${X}${S("t-q", "Qualité de l'eau")}<div class="kpis">${kpi("Chlore au robinet", "clr")}${kpi("Turbidité au robinet", "ntu")}${kpi("Dernière analyse ARS", "arsl")}</div>
+      ${X}${S("t-p", "Pression et réducteurs")}${pgauge()}
       <p class="note" data-f="pnote"></p>`;
     if (!state.boost[n.id]) h += `<button class="act" data-act="boost" data-id="${n.id}" data-cost="${boosterCost(n.id)}" type="button"><span class="t">Installer un surpresseur<span class="d">Pompe de reprise pour une ville trop haute (pression trop faible)</span></span><span class="c">${eur(boosterCost(n.id))}</span></button>`;
     else h += slider("boost", n.id, "Surpresseur", 1, 6, state.boost[n.id], "+", "Chaque bar ajouté consomme de l'électricité.") + `<button class="act" data-act="unboost" data-id="${n.id}" type="button"><span class="t">Retirer le surpresseur</span><span class="c">0 €</span></button>`;
     if (state.prv[n.id] == null) h += `<button class="act" data-act="prv" data-id="${n.id}" data-cost="${prvCost(n.id)}" type="button"><span class="t">Poser un réducteur de pression<span class="d">Plafonne la pression d'une ville en fond de vallée</span></span><span class="c">${eur(prvCost(n.id))}</span></button>`;
     else h += slider("prv", n.id, "Réducteur de pression (plafond)", 2, 8, state.prv[n.id], "", "La pression ne dépasse jamais cette consigne.");
-    return h + pipeRows(n.id);
+    return h + X + pipeRows(n.id);
   }
   const srcTxt = n.kind === "station" ? (n.src === "nappe" ? "Eau de nappe : stable toute l'année." : "Eau de rivière : production réduite en été (étiage).") : "";
   if (n.kind === "station") {
@@ -2635,9 +2704,9 @@ function panelHTML() {
       ${pipeRows(n.id)}`;
     return head(`Station · niveau ${l} · ${n.alt} m · ${regChip(n.id)}`, n.name, `${n.desc} ${srcTxt}`)
       + `<div class="status" data-f="status" data-cls="statuscls"></div>
-      <div class="kpis">${kpi("Production actuelle", "prod")}${kpi("Débit envoyé", "use")}${kpi("Production réseau", "netP")}${kpi("Demande moy. réseau", "netD")}</div>
+      ${S("s-prod", "Production")}<div class="kpis">${kpi("Production actuelle", "prod")}${kpi("Débit envoyé", "use")}${kpi("Production réseau", "netP")}${kpi("Demande moy. réseau", "netD")}</div>
       ${n.src === "nappe" ? `<div><div class="bar-l"><span>Niveau de la nappe</span><span class="num" data-f="nap"></span></div><div class="bar"><i data-w="napw" data-color="napc"></i></div></div><p class="note" data-f="napn"></p>` : ""}
-      <details class="box" data-k="pres" ${openBox("pres")}><summary>Pression de refoulement</summary><div class="bx">
+      ${X}<details class="box" data-k="pres" ${openBox("pres")}><summary>Pression de refoulement</summary><div class="bx">
       <div class="kpis">${kpi("Pression à fournir", "need")}${kpi("Énergie", "kw")}</div>
       ${slider("hmt", n.id, `Consigne de la pompe (max ${bar(hmtMax(n.id))} au niveau ${l})`, 1, hmtMax(n.id), Math.min(hmt(n.id), hmtMax(n.id)), "", "")}
       <p class="status" data-f="hnote" data-cls="hcls"></p></div></details>
@@ -2653,8 +2722,13 @@ function panelHTML() {
       <div class="kpis">${kpi("Chlore au robinet", "clres")}${kpi("Coût du chlore", "clc")}</div>
       ${slider("cl", n.id, "Dosage en sortie de station", 0, 1.5, clOf(n.id), "", "", 0.05, mgl)}
       <p class="status" data-f="qnote" data-cls="qcls"></p></div></details>
-      <button class="act primary" data-act="upgrade" data-id="${n.id}" data-cost="${upgradeCost(n.id)}" type="button"><span class="t">Passer au niveau ${l + 1}<span class="d">+${fmt(stBase(n.id), 1)} m³/h (pompe supplémentaire)</span></span><span class="c">${eur(upgradeCost(n.id))}</span></button>
-      ${pipeRows(n.id)}`;
+      <details class="box" data-k="turb" ${openBox("turb")}><summary>Turbidité et coagulation</summary><div class="bx">
+      <div class="kpis">${kpi("Eau brute", "traw")}${kpi("Eau traitée", "tout")}${kpi("Dose conseillée", "tneed")}${kpi("Coût du réactif", "tcost")}</div>
+      ${state.turbm[n.id] ? `<div class="status ok">Turbidimètre en ligne : la dose de coagulant suit l'eau brute (marge de 15 %).</div>`
+        : slider("coag", n.id, "Dose de coagulant", 0, 60, state.coag[n.id] ?? 10, "", "", 1, mg0) + `<button class="act" data-act="turbm" data-id="${n.id}" data-cost="${TURBM_COST}" type="button"><span class="t">Turbidimètre en ligne<span class="d">Règle seul la dose de coagulant, même en pleine nuit</span></span><span class="c">${eur(TURBM_COST)}</span></button>`}
+      <p class="status" data-f="tnote" data-cls="tcls"></p></div></details>
+      ${S("s-up", "Amélioration")}<button class="act primary" data-act="upgrade" data-id="${n.id}" data-cost="${upgradeCost(n.id)}" type="button"><span class="t">Passer au niveau ${l + 1}<span class="d">+${fmt(stBase(n.id), 1)} m³/h (pompe supplémentaire)</span></span><span class="c">${eur(upgradeCost(n.id))}</span></button>
+      ${X}${pipeRows(n.id)}`;
   }
   if (!l) return head(`Château d'eau · ${n.alt} m · ${regChip(n.id)}`, n.name, "Emplacement de réservoir disponible")
     + `<p class="note">Un château d'eau stocke l'eau la nuit, la restitue aux heures de pointe et met le réseau sous pression : cuve à ${n.alt + TOWER_H} m d'altitude.</p>
@@ -2663,14 +2737,16 @@ function panelHTML() {
     ${pipeRows(n.id)}`;
   return head(`Château d'eau · niveau ${l} · ${regChip(n.id)}`, n.name, `Sol à ${n.alt} m · cuve à ${n.alt + TOWER_H} m`)
     + `<div class="status" data-f="status" data-cls="statuscls"></div>
-    <div><div class="bar-l"><span>Stock</span><span class="num" data-f="stock"></span></div><div class="bar"><i data-w="stockw"></i></div></div>
+    ${S("w-stock", "Stock et débit")}<div><div class="bar-l"><span>Stock</span><span class="num" data-f="stock"></span></div><div class="bar"><i data-w="stockw"></i></div></div>
     <div class="kpis">${kpi("Sortie max", "out")}${kpi("Sortie / entrée", "io")}${kpi("Production réseau", "netP")}${kpi("Demande moy. réseau", "netD")}</div>
-    <button class="act primary" data-act="upgrade" data-id="${n.id}" data-cost="${upgradeCost(n.id)}" type="button"><span class="t">Passer au niveau ${l + 1}<span class="d">+${m3(150 * n.scale)} de stock, +${fmt(12 * n.scale * upProd("out"), 1)} m³/h de sortie</span></span><span class="c">${eur(upgradeCost(n.id))}</span></button>
+    ${X}${S("w-clean", "Entretien de la cuve")}<div class="kpis">${kpi("Dépôts", "sed")}${kpi("Turbidité du secteur", "ntu")}</div><p class="status" data-f="sednote" data-cls="sedcls"></p>
+    <button class="act" data-act="clean" data-id="${n.id}" data-cost="${cleanCost(n.id)}" type="button"><span class="t">Nettoyer la cuve<span class="d">Vidange, brossage, désinfection : les dépôts repartent à zéro</span></span><span class="c">${eur(cleanCost(n.id))}</span></button>${X}${S("w-up", "Améliorations")}<button class="act primary" data-act="upgrade" data-id="${n.id}" data-cost="${upgradeCost(n.id)}" type="button"><span class="t">Passer au niveau ${l + 1}<span class="d">+${m3(150 * n.scale)} de stock, +${fmt(12 * n.scale * upProd("out"), 1)} m³/h de sortie</span></span><span class="c">${eur(upgradeCost(n.id))}</span></button>
     ${state.reprise[n.id] ? `<div class="status ok">Pompe de reprise : cuve remplie en cascade depuis les autres réservoirs. Les stations n'ont plus à monter l'eau jusqu'ici.</div>`
       : `<button class="act" data-act="reprise" data-id="${n.id}" data-cost="${repriseCost(n.id)}" type="button"><span class="t">Pompe de reprise (cascade)<span class="d">Les stations n'ont plus à refouler jusqu'à cette cuve : utile si elle est trop haute</span></span><span class="c">${eur(repriseCost(n.id))}</span></button>`}
-    ${state.rechlo[n.id] ? `<div class="status ok">Poste de rechloration en service.</div>`
-      : `<button class="act" data-act="rechlo" data-id="${n.id}" data-cost="${rechloCost(n.id)}" type="button"><span class="t">Poste de rechloration<span class="d">Le chlore se perd sur les longs réseaux : ce poste le remonte</span></span><span class="c">${eur(rechloCost(n.id))}</span></button>`}
-    <details class="box" data-k="sect" ${openBox("sect")}><summary>Fuites invisibles</summary><div class="bx">
+    ${X}${S("w-cl", "Rechloration")}${state.rechlo[n.id]
+      ? `<div class="kpis">${kpi("Dose injectée", "rclv")}${kpi("Coût du chlore", "rclc")}</div>${slider("rcl", n.id, "Dosage de rechloration en sortie de cuve", 0, 1, rclOf(n.id), "", "", 0.05, mgl)}<p class="status" data-f="rclnote" data-cls="rclcls"></p>`
+      : `<p class="note">Le chlore se perd sur les longs réseaux. Un poste de rechloration en sortie de cuve le remonte, avec un dosage que tu règles toi-même.</p><button class="act" data-act="rechlo" data-id="${n.id}" data-cost="${rechloCost(n.id)}" type="button"><span class="t">Poste de rechloration<span class="d">Chlore ajouté en sortie de cuve, dosage réglable</span></span><span class="c">${eur(rechloCost(n.id))}</span></button>`}${X}
+    ${X}<details class="box" data-k="sect" ${openBox("sect")}><summary>Fuites invisibles</summary><div class="bx">
     ${state.meter[n.id] ? `<div class="kpis">${kpi("Pertes mesurées la nuit", "loss")}${kpi("Rendement du secteur", "srend")}</div><p class="status" data-f="snote" data-cls="scls"></p>
       ${state.searchQ.includes(n.id) ? `<div class="status mid" data-f="srch"></div>` : `<button class="act" data-act="search" data-id="${n.id}" data-cost="${searchCost(n.id)}" type="button"><span class="t">Lancer une recherche de fuites<span class="d">Une équipe écoute le réseau au corrélateur et localise les fuites</span></span><span class="c">${eur(searchCost(n.id))}</span></button>`}`
       : `<p class="note">Certaines fuites ne se voient pas en surface. Un compteur en sortie de réservoir mesure le débit de nuit : quand presque personne ne consomme, ce qui coule encore part dans les fuites.</p>
@@ -2728,7 +2804,7 @@ function fields() {
     if (state.boost[n.id]) f["v-boost"] = "+" + bar(state.boost[n.id]);
     if (state.prv[n.id] != null) f["v-prv"] = bar(state.prv[n.id]);
     f.net = sv ? c.name : "—";
-    f.clr = sv ? mgl(residual(c)) : "—";
+    f.clr = sv ? mgl(residual(c)) : "—"; f.ntu = sv ? fmt(tapTurb(c), 2) + " NTU" : "—";
     const A = sv && state.ars.find(a => a.net === c.name); f.arsl = A ? A.txt : "—";
     const CLm = state.claims.find(x => x.town === n.id); if (CLm) f.cltime = hrs(Math.max(0, CLm.until - state.played));
     f.sat = sv ? pct(state.sat[n.id] ?? 0) : "—"; f.satw = sv ? (state.sat[n.id] ?? 0) : 0;
@@ -2769,6 +2845,12 @@ function fields() {
       f.need = H ? bar(need) : "—"; f["v-hmt"] = bar(v);
       f.kw = `${eur((live.stUse[n.id] || 0) * v * KWH * elecTariff())}/h · ${offPeak() ? "creuses" : "pleines"}`;
       f.arun = state.stop[n.id] ? "arrêtée (manuel)" : !autoRun(n.id) ? "à l'arrêt (automate)" : "en marche";
+      { const raw = rawTurb(n.id), tout = turbOut(n.id), need = coagNeed(n.id), dose = coagDose(n.id);
+        f.traw = fmt(raw, 1) + " NTU"; f.tout = fmt(tout, 2) + " NTU"; f.tneed = mg0(need); f.tcost = eur((live.stUse[n.id] || 0) * dose * COAG_COST) + "/h"; f["v-coag"] = mg0(dose);
+        [f.tnote, f.tcls] = tout > NTU_BAD ? [`Eau traitée trouble (${fmt(tout, 1)} NTU) : la station se met en sécurité et ne produit plus que 40 %. Monte la dose vers ${mg0(need)}.`, "bad"]
+          : dose < need * 0.9 ? [`Dose trop faible pour cette eau brute : la turbidité passe dans le réseau. Vise ${mg0(need)}.`, "mid"]
+          : dose > need * 1.6 ? ["Tu paies du coagulant pour rien : baisse un peu la dose.", "mid"]
+          : ["Coagulation bien réglée : l'eau sort claire.", "ok"]; }
       f.clres = c && c.towns.some(served) ? mgl(residual(c)) : "—"; f.clc = eur(live.clSt?.[n.id] || 0) + "/h"; f.alvl = H ? pc0(towerLevel(c)) : "—";
       f["v-alo"] = pc0(state.alo[n.id] ?? 30); f["v-ahi"] = pc0(state.ahi[n.id] ?? 90); f["v-cl"] = mgl(clOf(n.id));
       const r = residual(c), qz = qzone(r);
@@ -2786,6 +2868,14 @@ function fields() {
     else {
       f.stock = `${m3(state.stock[n.id] || 0)} / ${m3(twCap(n.id))}`; f.stockw = (state.stock[n.id] || 0) / twCap(n.id);
       f.out = fmt(twOut(n.id), 1) + " m³/h";
+      { const r = residual(c), qz = qzone(r);
+        f.rclv = mgl(rclOf(n.id)); f["v-rcl"] = mgl(rclOf(n.id)); f.rclc = eur((live.twOut[n.id] || 0) * rclOf(n.id) * 0.03) + "/h";
+        [f.rclnote, f.rclcls] = !c || !c.towns.some(served) ? ["Aucune ville desservie : pas d'analyse.", "mid"]
+          : qz === "lo" ? [`Chlore au robinet ${mgl(r)} : trop faible. Monte le dosage de la rechloration.`, "bad"]
+          : qz === "hi" ? [`Chlore au robinet ${mgl(r)} : goût de chlore. Baisse le dosage.`, "mid"]
+          : [`Chlore au robinet ${mgl(r)} : conforme (idéal 0,1 à 0,5 mg/L).`, "ok"]; }
+      { const sd = state.sed[n.id] || 0; f.sed = pct(sd); f.ntu = c && c.towns.some(served) ? fmt(tapTurb(c), 2) + " NTU" : "—";
+        [f.sednote, f.sedcls] = sd > 0.8 ? ["Cuve très encrassée : l'eau sort trouble. Nettoie-la vite.", "bad"] : sd > 0.5 ? ["Les dépôts s'accumulent : prévois un nettoyage.", "mid"] : ["Cuve propre.", "ok"]; }
       f.io = `${fmt(live.twOut[n.id] || 0, 1)} / ${fmt(live.twIn[n.id] || 0, 1)}`;
     }
   }
@@ -2799,7 +2889,7 @@ function enableButtons(root) {
   });
 }
 function renderPanel() {
-  const sig = JSON.stringify([sel, state.built, state.pipes, state.leaks, state.ups.length, Object.keys(state.boost), Object.keys(state.prv), state.amode, state.stop, state.reprise, state.rechlo, state.pn, state.jobs.length, state.crews, comps.length, state.regions, state.auto, state.events.map(e => e.id), Object.entries(state.faults).map(([k, v]) => k + v.seen), state.tx, state.meter, state.imp, state.claims.map(c => c.id), state.searchQ, state.prio, has("conv")]);
+  const sig = JSON.stringify([sel, state.built, state.pipes, state.leaks, state.ups.length, Object.keys(state.boost), Object.keys(state.prv), state.amode, state.stop, state.reprise, state.rechlo, state.turbm, state.pn, state.jobs.length, state.crews, comps.length, state.regions, state.auto, state.events.map(e => e.id), Object.entries(state.faults).map(([k, v]) => k + v.seen), state.tx, state.meter, state.imp, state.claims.map(c => c.id), state.searchQ, state.prio, has("conv")]);
   const pane = $("pane-sel");
   if (sig !== panelSig || sel.kind === "region" && regAcc > 1) { panelSig = sig; pane.innerHTML = panelHTML(); }
   const f = fields();
@@ -2969,7 +3059,7 @@ function load(data) {
   state.leaks = (state.leaks || []).filter(p => state.pipes[p] !== undefined);
   if (!state.pv) { Object.keys(state.boost || {}).forEach(k => state.boost[k] = 3); state.pv = 1; }
   state.prv ||= {}; state.hmt ||= {}; state.energy ||= 0; state.ruptures ||= 0;
-  ["pn", "stop", "pipeT", "cl", "rechlo", "reprise", "amode", "alo", "ahi", "arun", "faults", "tx", "meter", "nappe", "imp"].forEach(k => state[k] ||= {});
+  ["pn", "stop", "pipeT", "cl", "rechlo", "coag", "turbm", "sed", "rcl", "reprise", "amode", "alo", "ahi", "arun", "faults", "tx", "meter", "nappe", "imp"].forEach(k => state[k] ||= {});
   ["jobs", "hist", "ars", "years", "hidden", "claims", "searchQ"].forEach(k => state[k] ||= []);
   state.dspMod ||= 0; state.evlog ||= []; if (state.diff == null) state.diff = 1; state.jobs = state.jobs.filter(j => j.eid || j.nid || j.sid);
   state.crews ||= 1; state.nextArs ||= state.played + 48;
@@ -3155,7 +3245,7 @@ function wire() {
     if (!b || b.disabled) return;
     const id = b.dataset.id;
     ({ build: () => buildNode(id), upgrade: () => upgradeNode(id), pipe: () => buildPipe(id), upsize: () => upsizePipe(id),
-       repair: () => repair(id), boost: () => buyBooster(id), prv: () => buyPrv(id), pn: () => upPN(id), renew: () => renewPipe(id), hire: () => hire(), fire: () => fire(), unboost: () => removeBooster(id), unreprise: () => removeReprise(id), stopst: () => toggleStop(id), reprise: () => buyReprise(id), rechlo: () => buyRechlo(id),
+       repair: () => repair(id), turbm: () => buyTurbm(id), clean: () => cleanTower(id), boost: () => buyBooster(id), prv: () => buyPrv(id), pn: () => upPN(id), renew: () => renewPipe(id), hire: () => hire(), fire: () => fire(), unboost: () => removeBooster(id), unreprise: () => removeReprise(id), stopst: () => toggleStop(id), reprise: () => buyReprise(id), rechlo: () => buyRechlo(id),
        amode: () => { state.amode[id] = b.dataset.m; state.arun[id] = true; panelSig = ""; refresh(true); }, up: () => buyUpgrade(id), unlock: () => unlockRegion(id),
        resolve: () => resolveEvent(id), tx: () => buyTx(id), meter: () => buyMeter(id), search: () => askSearch(id), imp: () => buyImp(id), unimp: () => stopImp(id), geste: () => geste(id), "focus-region": () => select("region", id, true),
        "sel-node": () => select("node", id), "sel-edge": () => select("edge", id), "sel-focus": () => select("node", id, true) })[b.dataset.act]?.();
@@ -3164,7 +3254,7 @@ function wire() {
     const r = ev.target; if (!r.dataset || !r.dataset.set) return;
     const v = +r.value, id = r.dataset.id;
     const k = r.dataset.set;
-    if (["hmt", "boost", "prv", "cl", "alo", "ahi"].includes(k)) state[k][id] = v;
+    if (["hmt", "boost", "prv", "cl", "alo", "ahi", "coag", "rcl"].includes(k)) state[k][id] = v;
     if (k === "alo" && v >= (state.ahi[id] ?? 90)) state.ahi[id] = Math.min(100, v + 10);
     if (k === "ahi" && v <= (state.alo[id] ?? 30)) state.alo[id] = Math.max(5, v - 10);
     renderPanel(); updateMap();
