@@ -655,6 +655,42 @@ body .toasts .toast:nth-last-child(n+4) { display: none; }
   body.dr1 .toasts, body.dr2 .toasts { bottom: calc(var(--peek) + 12px + var(--sa-b)); }
   .dock { max-height: 55%; }
 }
+/* ===== v20 : mobile allégé ===== */
+.far .town-sub { display: none; }
+@media (max-width: 1000px), (max-height: 600px) {
+  .mid .town-sub { display: none; }
+  .top { padding: 5px 8px; border-radius: 14px; }
+  .top .gauges { display: flex; align-items: center; gap: 12px; }
+  .top .gauge:nth-child(2), .top .gauge:nth-child(3), .top .gauge:nth-child(5) { display: none; }
+  .top .gauge { padding: 0; min-width: 0; flex: 0 0 auto; }
+  .top .gauge .val { font-size: 17px; }
+  .top .gauge.wide { flex: 1 1 auto; margin-left: auto; }
+  .top .gauge.wide > div { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .top .gauge.wide .val { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .top .gauge.wide .speed button { padding: 3px 9px; min-height: 28px; font-size: 12px; }
+  .layers .tg, #z-help, #z-full, #z-snd { display: none; }
+  .maptools button { width: 38px; height: 38px; }
+  body .toasts .toast { font-size: 12px; padding: 6px 10px; line-height: 1.35; }
+  body .toasts .toast b { font-size: 13px; }
+  body .toasts .toast:nth-last-child(n+2) { display: none; }
+  .side > .tabs { display: flex; overflow-x: auto; scrollbar-width: none; gap: 2px; padding: 3px; }
+  .side > .tabs::-webkit-scrollbar { display: none; }
+  .side .tab { flex: 0 0 auto; white-space: nowrap; padding: 0 12px; min-height: 36px; }
+  .side > .hint { padding: 6px 10px; }
+  .side > .hint span { font-size: 12.5px; line-height: 1.35; }
+  body.dr0 .side > .hint span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body.dr0 .side > .tabs, body.dr0 .side > .dock { display: none; }
+  body.dr1 .side > .hint, body.dr2 .side > .hint { display: none; }
+  .pane > details.box > summary { padding: 9px 12px; font-size: 14px; }
+  .dock { padding-top: 6px; gap: 5px; }
+  .dock > details.xfer > summary { padding: 5px 0; font-size: 12.5px; }
+  body.dr0 { --peek: 112px; }
+}
+@media (pointer: coarse) { #z-in, #z-out { display: none; } }
+/* ===== v20b : le dock ne écrase plus le panneau ===== */
+.side > .pane:not([hidden]) { min-height: 36%; }
+.dock { max-height: 50%; }
+.side:has(.dock > details[open]) > .hint { display: none; }
 </style>
 </head>
 <body>
@@ -692,14 +728,21 @@ body .toasts .toast:nth-last-child(n+4) { display: none; }
           <defs>
             <pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="16" fill="#ffffff" fill-opacity=".05"/></pattern>
           </defs>
-          <g id="g-relief"><image id="relief" x="0" y="0" width="2000" height="1500" preserveAspectRatio="none"/><g id="g-contours" transform="scale(8)"></g><g id="g-altlbl"></g></g>
+          <g id="g-relief"><image id="relief" x="0" y="0" width="2800" height="2104" preserveAspectRatio="none"/><g id="g-contours" transform="scale(8)"></g><g id="g-altlbl"></g></g>
           <g id="g-rivers">
-            <path class="river" id="r-dordogne" stroke-width="12" d="M2000 1000 C1900 1020 1800 1080 1720 1070 S1580 1140 1480 1150 S1380 1200 1320 1160 S1200 1080 1130 1110 S1040 1080 980 1070 S880 1090 820 1070 S700 1040 640 1085 S500 1100 420 1090 S250 1080 150 1100 S50 1110 0 1100"/>
+            <path class="river" id="r-dordogne" stroke-width="12" d="M2800 900 C2650 940 2450 1010 2250 980 S2080 990 2000 1000 C1900 1020 1800 1080 1720 1070 S1580 1140 1480 1150 S1380 1200 1320 1160 S1200 1080 1130 1110 S1040 1080 980 1070 S880 1090 820 1070 S700 1040 640 1085 S500 1100 420 1090 S250 1080 150 1100 S50 1110 0 1100"/>
             <path class="river" id="r-vezere" stroke-width="8" d="M1560 480 C1520 560 1460 650 1420 720 S1360 820 1300 880 S1200 900 1160 960 S1110 1060 1100 1100"/>
             <path class="river" id="r-isle" stroke-width="8" d="M1400 300 C1300 380 1150 480 1050 540 S920 580 860 590 S760 640 700 660 S560 760 500 800 S300 880 150 900 S40 920 0 930"/>
             <path class="river" id="r-dronne" stroke-width="7" d="M1000 120 C930 180 880 250 830 290 S700 330 600 360 S450 400 380 410 S150 460 0 500"/>
             <path class="river" id="r-auvezere" stroke-width="5" d="M1350 150 C1300 220 1250 260 1220 300 S1120 420 1060 520"/>
             <path class="river" id="r-ceou" stroke-width="5" d="M1700 1460 C1680 1400 1650 1360 1630 1300 S1560 1200 1500 1160"/>
+            <path class="river" id="r-correze" stroke-width="6" d="M2780 560 C2680 480 2560 450 2420 410 S2200 330 2050 300"/>
+            <path class="river" id="r-lot" stroke-width="9" d="M2800 1180 C2700 1240 2600 1180 2500 1250 S2400 1500 2380 1650 S2330 1760 2300 1740 S2100 1650 1950 1700 S1700 1790 1500 1860 S1300 1930 1150 1990"/>
+            <path class="river" id="r-cele" stroke-width="5" d="M2800 1000 C2700 1040 2600 1070 2500 1110 S2400 1180 2340 1210"/>
+            <path class="river" id="r-garonne" stroke-width="11" d="M1500 2100 C1350 2090 1200 2070 1100 2040 S800 2010 600 1980 S200 1880 0 1780"/>
+            <text class="river-lbl" x="2420" y="1650" transform="rotate(-30 2420 1650)">Lot</text>
+            <text class="river-lbl" x="800" y="2000" transform="rotate(-10 800 2000)">Garonne</text>
+            <text class="river-lbl" x="2500" y="420" transform="rotate(-18 2500 420)">Corrèze</text>
             <text class="river-lbl" x="250" y="1070">Dordogne</text>
             <text class="river-lbl" x="1560" y="1128">Dordogne</text>
             <text class="river-lbl" x="1450" y="640" transform="rotate(-58 1450 640)">Vézère</text>
@@ -833,7 +876,7 @@ const CONSO = 0.00625;        // m³/h par habitant en moyenne (150 L/jour)
 const BASE_TARIF = 2.0;
 const TOWER_H = 30;           // hauteur de cuve (m)
 const STEP = 0.25;            // pas de simulation (heures)
-const WORLD = { w: 2000, h: 1500 };
+const WORLD = { w: 2800, h: 2100 };
 const NS = "http://www.w3.org/2000/svg";
 
 const RAW_PROFILE = [0.45,0.38,0.35,0.36,0.45,0.7,1.15,1.55,1.45,1.2,1.1,1.15,1.35,1.25,1.0,0.95,1.0,1.2,1.45,1.55,1.35,1.05,0.75,0.55];
@@ -877,6 +920,26 @@ const REGIONS = [
     poly: [[1500,0],[2000,0],[2000,1500],[1550,1500],[1640,1250],[1640,560],[1450,430]],
     view: [1560, 860, 1990, 1470], cost: 1e6, need: 120000, reward: 2e6,
     trait: "<b>Causses arides.</b> En été, toutes les stations perdent 30 % de production." },
+  { id: "correze", name: "Basse-Corrèze", color: "#7fb7e6", lbl: [2400, 120],
+    poly: [[2000,0],[2800,0],[2800,700],[2000,700]],
+    view: [2020, 40, 2790, 690], cost: 3e6, need: 150000, reward: 3e6,
+    trait: "<b>Bassin industriel.</b> Brive et ses usines : la demande est 10 % plus forte toute l'année." },
+  { id: "lot", name: "Haut-Lot", color: "#e0866f", lbl: [2400, 1380],
+    poly: [[2000,700],[2800,700],[2800,1500],[2000,1500]],
+    view: [2020, 720, 2790, 1490], cost: 5e6, need: 170000, reward: 5e6,
+    trait: "<b>Causses fissurés.</b> En été, les forages perdent 25 % de production." },
+  { id: "quercyblanc", name: "Quercy blanc", color: "#d6d9a0", lbl: [2420, 2040],
+    poly: [[2000,1500],[2800,1500],[2800,2100],[2000,2100]],
+    view: [2020, 1520, 2790, 2090], cost: 8e6, need: 190000, reward: 8e6,
+    trait: "<b>Vignoble de Cahors.</b> En été, la demande grimpe de 15 % (vendanges, chais)." },
+  { id: "agenais", name: "Agenais", color: "#c6a0e8", lbl: [1500, 2040],
+    poly: [[1000,1500],[2000,1500],[2000,2100],[1000,2100]],
+    view: [1020, 1520, 1990, 2090], cost: 12e6, need: 210000, reward: 12e6,
+    trait: "<b>Plaine de la Garonne.</b> Les stations en rivière produisent 20 % de plus." },
+  { id: "duras", name: "Duras et Marmandais", color: "#7fd1c9", lbl: [500, 2040],
+    poly: [[0,1500],[1000,1500],[1000,2100],[0,2100]],
+    view: [20, 1520, 990, 2090], cost: 20e6, need: 230000, reward: 20e6,
+    trait: "<b>Sols argileux.</b> Les conduites s'usent vite : 60 % de fuites en plus." },
 ];
 const REG = Object.fromEntries(REGIONS.map(r => [r.id, r]));
 function inPoly(x, y, poly) {
@@ -918,6 +981,41 @@ const TOWNS = [
   { id: "souillac", name: "Souillac", x: 1720, y: 1050, pop: 3800 },
   { id: "gourdon", name: "Gourdon", x: 1680, y: 1300, pop: 4200 },
   { id: "martel", name: "Martel", x: 1900, y: 980, pop: 1600 },
+  // Basse-Corrèze
+  { id: "brive", name: "Brive-la-Gaillarde", x: 2380, y: 410, pop: 47000 },
+  { id: "terrasson", name: "Terrasson", x: 2060, y: 560, pop: 6200 },
+  { id: "objat", name: "Objat", x: 2310, y: 220, pop: 3600 },
+  { id: "uzerche", name: "Uzerche", x: 2520, y: 120, pop: 3000 },
+  { id: "tulle", name: "Tulle", x: 2700, y: 330, pop: 14000 },
+  { id: "beaulieu", name: "Beaulieu-sur-Dordogne", x: 2560, y: 640, pop: 1300 },
+  // Haut-Lot
+  { id: "figeac", name: "Figeac", x: 2560, y: 1050, pop: 10500 },
+  { id: "gramat", name: "Gramat", x: 2220, y: 1000, pop: 3600 },
+  { id: "stcere", name: "Saint-Céré", x: 2380, y: 800, pop: 3500 },
+  { id: "rocamadour", name: "Rocamadour", x: 2130, y: 1130, pop: 700 },
+  { id: "bretenoux", name: "Bretenoux", x: 2260, y: 730, pop: 1400 },
+  { id: "capdenac", name: "Capdenac", x: 2700, y: 1250, pop: 4500 },
+  // Quercy blanc
+  { id: "cahors", name: "Cahors", x: 2360, y: 1790, pop: 19800 },
+  { id: "luzech", name: "Luzech", x: 2200, y: 1690, pop: 2200 },
+  { id: "prayssac", name: "Prayssac", x: 2060, y: 1620, pop: 2600 },
+  { id: "puyleveque", name: "Puy-l'Évêque", x: 2060, y: 1800, pop: 2100 },
+  { id: "lalbenque", name: "Lalbenque", x: 2560, y: 1930, pop: 2000 },
+  { id: "montcuq", name: "Montcuq", x: 2150, y: 1990, pop: 1300 },
+  // Agenais
+  { id: "villeneuve", name: "Villeneuve-sur-Lot", x: 1500, y: 1840, pop: 22800 },
+  { id: "fumel", name: "Fumel", x: 1760, y: 1740, pop: 5000 },
+  { id: "monflanquin", name: "Monflanquin", x: 1500, y: 1620, pop: 2300 },
+  { id: "agen", name: "Agen", x: 1100, y: 2030, pop: 33000 },
+  { id: "penne", name: "Penne-d'Agenais", x: 1400, y: 1960, pop: 2400 },
+  { id: "stlivrade", name: "Sainte-Livrade", x: 1260, y: 1780, pop: 6000 },
+  // Duras et Marmandais
+  { id: "duras", name: "Duras", x: 420, y: 1720, pop: 1300 },
+  { id: "marmande", name: "Marmande", x: 560, y: 1960, pop: 18000 },
+  { id: "miramont", name: "Miramont-de-Guyenne", x: 780, y: 1700, pop: 3000 },
+  { id: "castillonnes", name: "Castillonnès", x: 900, y: 1600, pop: 1500 },
+  { id: "tonneins", name: "Tonneins", x: 300, y: 2010, pop: 9000 },
+  { id: "lauzun", name: "Lauzun", x: 700, y: 1640, pop: 700 },
 ];
 const STATIONS = [
   { id: "st_domme", name: "Forage de Domme", x: 1530, y: 1170, cost: 0, prod: 4, src: "nappe", desc: "Petit forage dans la nappe, au pied de la falaise." },
@@ -934,6 +1032,22 @@ const STATIONS = [
   { id: "st_auvezere", name: "Captage de l'Auvézère", x: 1220, y: 250, cost: 90000, prod: 70, src: "riviere", desc: "Prise d'eau dans les gorges de l'Auvézère." },
   { id: "st_souillac", name: "Usine de Souillac", x: 1800, y: 1110, cost: 250000, prod: 120, src: "riviere", desc: "Usine sur la Dordogne quercynoise." },
   { id: "st_ceou", name: "Forage du Céou", x: 1640, y: 1370, cost: 150000, prod: 60, src: "nappe", desc: "Forage profond sous le causse." },
+  { id: "st_correze", name: "Usine de Brive", x: 2390, y: 470, cost: 600000, prod: 160, src: "riviere", desc: "Grande usine sur la Corrèze, au pied de Brive." },
+  { id: "st_vezeresup", name: "Captage de la Vézère amont", x: 2090, y: 520, cost: 300000, prod: 70, src: "riviere", desc: "Prise d'eau dans les gorges de la Vézère." },
+  { id: "st_tulle", name: "Forage de Tulle", x: 2690, y: 390, cost: 350000, prod: 55, src: "nappe", desc: "Forage dans le socle granitique du plateau." },
+  { id: "st_cele", name: "Captage du Célé", x: 2500, y: 1120, cost: 500000, prod: 90, src: "riviere", desc: "Captage en rivière, au pied de Figeac." },
+  { id: "st_alzou", name: "Forage de l'Alzou", x: 2180, y: 1060, cost: 350000, prod: 40, src: "nappe", desc: "Forage dans le causse de Gramat." },
+  { id: "st_bave", name: "Captage de la Bave", x: 2340, y: 770, cost: 300000, prod: 50, src: "riviere", desc: "Petite prise d'eau près de Saint-Céré." },
+  { id: "st_lot", name: "Usine de Cahors", x: 2320, y: 1720, cost: 900000, prod: 130, src: "riviere", desc: "Usine sur le Lot, dans son célèbre méandre." },
+  { id: "st_lalbenque", name: "Forage de Lalbenque", x: 2520, y: 1980, cost: 500000, prod: 40, src: "nappe", desc: "Forage dans les calcaires du Quercy blanc." },
+  { id: "st_montcuq", name: "Forage de Montcuq", x: 2120, y: 1950, cost: 400000, prod: 30, src: "nappe", desc: "Forage dans la molasse du Quercy." },
+  { id: "st_villeneuve", name: "Usine de Villeneuve", x: 1450, y: 1880, cost: 800000, prod: 140, src: "riviere", desc: "Usine sur le Lot, grande plaine agricole." },
+  { id: "st_agen", name: "Usine d'Agen", x: 1180, y: 2060, cost: 1200000, prod: 180, src: "riviere", desc: "Prise d'eau dans la Garonne, filtration poussée." },
+  { id: "st_monflanquin", name: "Forage de Monflanquin", x: 1540, y: 1590, cost: 450000, prod: 45, src: "nappe", desc: "Forage sous la bastide." },
+  { id: "st_fumel", name: "Captage de Fumel", x: 1730, y: 1790, cost: 400000, prod: 60, src: "riviere", desc: "Captage sur le Lot, près de l'ancienne fonderie." },
+  { id: "st_marmande", name: "Usine de Marmande", x: 520, y: 2030, cost: 700000, prod: 100, src: "riviere", desc: "Usine sur la Garonne, en plein pays de tomates." },
+  { id: "st_duras", name: "Forage de Duras", x: 440, y: 1680, cost: 350000, prod: 35, src: "nappe", desc: "Forage dans les molasses de l'Agenais." },
+  { id: "st_dropt", name: "Captage du Dropt", x: 800, y: 1620, cost: 300000, prod: 40, src: "riviere", desc: "Petite prise d'eau sur le Dropt." },
 ];
 const TOWERS = [
   { id: "ch_domme", place: "Domme", x: 1510, y: 1080, cost: 0, scale: 1 },
@@ -961,6 +1075,36 @@ const TOWERS = [
   { id: "ch_souillac", place: "Souillac", x: 1760, y: 990, cost: 150000, scale: 4 },
   { id: "ch_gourdon", place: "Gourdon", x: 1620, y: 1380, cost: 160000, scale: 4.5 },
   { id: "ch_martel", place: "Martel", x: 1900, y: 920, cost: 120000, scale: 2 },
+  { id: "ch_brive", place: "Brive", x: 2290, y: 360, cost: 450000, scale: 12, res: true },
+  { id: "ch_terrasson", place: "Terrasson", x: 2100, y: 480, cost: 220000, scale: 2.5 },
+  { id: "ch_objat", place: "Objat", x: 2350, y: 170, cost: 220000, scale: 2.5 },
+  { id: "ch_uzerche", place: "Uzerche", x: 2560, y: 70, cost: 180000, scale: 1.5 },
+  { id: "ch_tulle", place: "Tulle", x: 2640, y: 270, cost: 300000, scale: 4 },
+  { id: "ch_beaulieu", place: "Beaulieu", x: 2590, y: 580, cost: 200000, scale: 1.5 },
+  { id: "ch_figeac", place: "Figeac", x: 2520, y: 990, cost: 280000, scale: 4 },
+  { id: "ch_gramat", place: "Gramat", x: 2260, y: 940, cost: 220000, scale: 2 },
+  { id: "ch_stcere", place: "Saint-Céré", x: 2430, y: 740, cost: 220000, scale: 2 },
+  { id: "ch_rocamadour", place: "Rocamadour", x: 2090, y: 1190, cost: 180000, scale: 1 },
+  { id: "ch_bretenoux", place: "Bretenoux", x: 2220, y: 760, cost: 180000, scale: 1.2 },
+  { id: "ch_capdenac", place: "Capdenac", x: 2650, y: 1250, cost: 220000, scale: 2 },
+  { id: "ch_cahors", place: "Cahors", x: 2430, y: 1730, cost: 380000, scale: 6, res: true },
+  { id: "ch_luzech", place: "Luzech", x: 2250, y: 1640, cost: 230000, scale: 2 },
+  { id: "ch_prayssac", place: "Prayssac", x: 2090, y: 1560, cost: 230000, scale: 2 },
+  { id: "ch_puyleveque", place: "Puy-l'Évêque", x: 2100, y: 1840, cost: 200000, scale: 1.5 },
+  { id: "ch_lalbenque", place: "Lalbenque", x: 2610, y: 1900, cost: 200000, scale: 1.5 },
+  { id: "ch_montcuq", place: "Montcuq", x: 2200, y: 1940, cost: 180000, scale: 1 },
+  { id: "ch_villeneuve", place: "Villeneuve-sur-Lot", x: 1560, y: 1790, cost: 420000, scale: 6 },
+  { id: "ch_fumel", place: "Fumel", x: 1800, y: 1690, cost: 250000, scale: 2 },
+  { id: "ch_monflanquin", place: "Monflanquin", x: 1450, y: 1570, cost: 200000, scale: 1.5 },
+  { id: "ch_agen", place: "Agen", x: 1050, y: 1980, cost: 500000, scale: 10, res: true },
+  { id: "ch_penne", place: "Penne-d'Agenais", x: 1360, y: 1990, cost: 220000, scale: 2 },
+  { id: "ch_stlivrade", place: "Sainte-Livrade", x: 1300, y: 1730, cost: 280000, scale: 3 },
+  { id: "ch_duras", place: "Duras", x: 380, y: 1670, cost: 180000, scale: 1 },
+  { id: "ch_marmande", place: "Marmande", x: 600, y: 1910, cost: 380000, scale: 6 },
+  { id: "ch_miramont", place: "Miramont", x: 820, y: 1650, cost: 220000, scale: 2 },
+  { id: "ch_castillonnes", place: "Castillonnès", x: 940, y: 1550, cost: 190000, scale: 1.2 },
+  { id: "ch_tonneins", place: "Tonneins", x: 340, y: 1960, cost: 300000, scale: 4 },
+  { id: "ch_lauzun", place: "Lauzun", x: 660, y: 1590, cost: 170000, scale: 1 },
 ];
 TOWERS.forEach(t => t.name = (t.res ? "Réservoir de " : "Château d'eau de ") + t.place);
 const EDGE_LIST = [
@@ -984,9 +1128,26 @@ const EDGE_LIST = [
   // Haut-Quercy
   ["st_souillac","ch_souillac"],["ch_souillac","souillac"],["ch_souillac","ch_martel"],["ch_martel","martel"],["souillac","gourdon"],
   ["gourdon","ch_gourdon"],["st_ceou","ch_gourdon"],
+  // Basse-Corrèze
+  ["st_correze","ch_brive"],["ch_brive","brive"],["brive","ch_objat"],["ch_objat","objat"],["st_vezeresup","ch_terrasson"],["ch_terrasson","terrasson"],
+  ["terrasson","ch_brive"],["st_tulle","ch_tulle"],["ch_tulle","tulle"],["tulle","ch_uzerche"],["ch_uzerche","uzerche"],["brive","tulle"],["brive","ch_beaulieu"],["ch_beaulieu","beaulieu"],
+  // Haut-Lot
+  ["st_cele","ch_figeac"],["ch_figeac","figeac"],["st_alzou","ch_gramat"],["ch_gramat","gramat"],["gramat","ch_rocamadour"],["ch_rocamadour","rocamadour"],
+  ["st_bave","ch_stcere"],["ch_stcere","stcere"],["stcere","ch_bretenoux"],["ch_bretenoux","bretenoux"],["figeac","ch_capdenac"],["ch_capdenac","capdenac"],["figeac","gramat"],
+  // Quercy blanc
+  ["st_lot","ch_cahors"],["ch_cahors","cahors"],["cahors","ch_luzech"],["ch_luzech","luzech"],["luzech","ch_prayssac"],["ch_prayssac","prayssac"],
+  ["cahors","ch_puyleveque"],["ch_puyleveque","puyleveque"],["st_lalbenque","ch_lalbenque"],["ch_lalbenque","lalbenque"],["st_montcuq","ch_montcuq"],["ch_montcuq","montcuq"],["cahors","lalbenque"],
+  // Agenais
+  ["st_villeneuve","ch_villeneuve"],["ch_villeneuve","villeneuve"],["villeneuve","ch_fumel"],["ch_fumel","fumel"],["st_fumel","ch_fumel"],["st_monflanquin","ch_monflanquin"],
+  ["ch_monflanquin","monflanquin"],["st_agen","ch_agen"],["ch_agen","agen"],["agen","ch_penne"],["ch_penne","penne"],["villeneuve","ch_stlivrade"],["ch_stlivrade","stlivrade"],["agen","stlivrade"],
+  // Duras et Marmandais
+  ["st_marmande","ch_marmande"],["ch_marmande","marmande"],["st_duras","ch_duras"],["ch_duras","duras"],["marmande","ch_tonneins"],["ch_tonneins","tonneins"],
+  ["st_dropt","ch_miramont"],["ch_miramont","miramont"],["miramont","ch_castillonnes"],["ch_castillonnes","castillonnes"],["miramont","ch_lauzun"],["ch_lauzun","lauzun"],["duras","marmande"],["duras","lauzun"],
   // Interconnexions
   ["siorac","lalinde"],["lebugue","vergt"],["montignac","thenon"],["bergerac","mussidan"],["perigueux","brantome"],
   ["riberac","mussidan"],["domme","souillac"],["thenon","excideuil"],
+  ["martel","beaulieu"],["terrasson","montignac"],["beaulieu","stcere"],["souillac","gramat"],["martel","bretenoux"],["capdenac","cahors"],["gourdon","prayssac"],
+  ["gourdon","fumel"],["belves","monflanquin"],["fumel","puyleveque"],["eymet","castillonnes"],["eymet","duras"],["agen","castillonnes"],["monflanquin","stlivrade"],
 ];
 const NODES = {};
 TOWNS.forEach(t => NODES[t.id] = { ...t, kind: "town" });
@@ -1015,6 +1176,7 @@ function sampleRivers() {
     ["r-dordogne", (x, y) => 10 + 0.05 * x], ["r-vezere", (x, y) => 55 + (1100 - y) * 0.12],
     ["r-isle", (x, y) => 15 + 0.07 * x], ["r-dronne", (x, y) => 25 + 0.08 * x],
     ["r-auvezere", (x, y) => 80 + (520 - y) * 0.25], ["r-ceou", (x, y) => 85 + (y - 1160) * 0.15],
+    ["r-correze", (x, y) => 70 + (x - 2000) * 0.12], ["r-lot", (x, y) => 30 + (x - 1150) * 0.08], ["r-cele", (x, y) => 120 + (2800 - x) * -0.1], ["r-garonne", (x, y) => 8 + 0.02 * x],
   ];
   RIVERS = defs.map(([id, alt]) => {
     const p = document.getElementById(id), L = p.getTotalLength(), pts = [];
@@ -1028,6 +1190,7 @@ const HILLS = TOWERS.map(t => [t.x, t.y]);
 const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function height(x, y) {
   let base = 70 + 0.07 * x + 0.11 * (1500 - y) + 80 * fbm(x, y);
+  if (y > 1500) base = Math.max(base, 22);
   for (const [hx, hy] of HILLS) { const d2 = (x - hx) ** 2 + (y - hy) ** 2; if (d2 < 10000) base += 38 * Math.exp(-d2 / (2 * 24 * 24)); }
   let h = base;
   for (const r of RIVERS) {
@@ -1042,7 +1205,7 @@ function height(x, y) {
 function buildRelief() {
   sampleRivers();
   Object.values(NODES).forEach(n => n.alt = Math.round(height(n.x, n.y)));
-  const S = 8, gw = 250, gh = 188, vals = new Float64Array(gw * gh);
+  const S = 8, gw = Math.ceil(WORLD.w / S), gh = Math.ceil(WORLD.h / S), vals = new Float64Array(gw * gh);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) vals[j * gw + i] = height(i * S + S / 2, j * S + S / 2);
   const cv = document.createElement("canvas"); cv.width = gw; cv.height = gh;
   const ctx = cv.getContext("2d"), img = ctx.createImageData(gw, gh);
@@ -1074,7 +1237,7 @@ function buildRelief() {
     });
   }
   const gl = document.getElementById("g-altlbl");
-  [[1850,200],[1520,620],[150,220],[1150,1380],[300,1320],[1880,1400],[1100,700],[700,880],[400,620],[1600,780],[1000,1280],[200,700]].forEach(([x, y]) => {
+  [[1850,200],[1520,620],[150,220],[1150,1380],[300,1320],[1880,1400],[1100,700],[700,880],[400,620],[1600,780],[1000,1280],[200,700],[2400,560],[2650,160],[2300,900],[2650,1400],[2300,1900],[2680,2030],[1500,1720],[1900,1980],[1100,1650],[400,1900],[700,1820]].forEach(([x, y]) => {
     const t = document.createElementNS(NS, "text"); t.setAttribute("x", x); t.setAttribute("y", y); t.setAttribute("class", "alt-lbl");
     t.textContent = "▲ " + Math.round(height(x, y)) + " m"; gl.appendChild(t);
   });
@@ -1137,10 +1300,12 @@ const MISSIONS = [
   { id: "m10", name: "Les quatre Périgords", desc: "Débloquer noir, pourpre, blanc et vert.", reward: 500000, prog: () => [["noir", "pourpre", "blanc", "vert"].filter(r => state.regions.includes(r)).length, 4] },
   { id: "m11", name: "100 000 abonnés", desc: "Desservir 100 000 habitants.", reward: 1.5e6, prog: () => [servedPop(), 100000] },
   { id: "m12", name: "Au-delà du département", desc: "Desservir Souillac et Gourdon.", reward: 2e6, prog: () => [(served("souillac") ? 1 : 0) + (served("gourdon") ? 1 : 0), 2] },
-  { id: "m13", name: "Grand réseau", desc: "Les 5 territoires reliés en un seul réseau.", reward: 1e7, prog: () => { const c = compOf.domme; return [c ? REGIONS.filter(r => c.members.some(m => NODES[m].region === r.id)).length : 0, 5]; } },
+  { id: "m13", name: "Grand réseau", desc: "Les 5 territoires historiques reliés en un seul réseau.", reward: 1e7, prog: () => { const c = compOf.domme; return [c ? REGIONS.slice(0, 5).filter(r => c.members.some(m => NODES[m].region === r.id)).length : 0, 5]; } },
+  { id: "m17", name: "Cap sur la Garonne", desc: "Débloquer 7 territoires.", reward: 2e7, prog: () => [state.regions.length, 7] },
+  { id: "m18", name: "Le grand Sud-Ouest", desc: "Les 10 territoires reliés en un seul réseau.", reward: 5e7, prog: () => { const c = compOf.domme; return [c ? REGIONS.filter(r => c.members.some(m => NODES[m].region === r.id)).length : 0, REGIONS.length]; } },
   { id: "m15", name: "Pression maîtrisée", desc: "10 villes desservies entre 2,5 et 6 bars.", reward: 30000, prog: () => [TOWNS.filter(t => served(t.id) && pzone(pressure(t.id)) === "ok").length, 10] },
   { id: "m16", name: "Exploitant modèle", desc: "Obtenir la note A à un bilan annuel.", reward: 150000, prog: () => [state.years.some(y => y.grade === "A") ? 1 : 0, 1] },
-  { id: "m14", name: "Le service parfait", desc: "Les 27 villes desservies à plus de 95 %.", reward: 2e7, prog: () => [TOWNS.filter(t => served(t.id) && (state.sat[t.id] ?? 0) > 0.95).length, TOWNS.length] },
+  { id: "m14", name: "Le service parfait", desc: `Les ${TOWNS.length} villes desservies à plus de 95 %.`, reward: 2e7, prog: () => [TOWNS.filter(t => served(t.id) && (state.sat[t.id] ?? 0) > 0.95).length, TOWNS.length] },
 ];
 
 /* ---------- état ---------- */
@@ -1192,12 +1357,13 @@ const stHalted = id => eventOn("pollution", id) || eventOn("panne", id) || event
 const RECH = [0.9, 0.6, 0.75, 1.15];
 const nappeF = id => { const L = state.nappe[id] ?? 1; return L >= 0.35 ? 1 : 0.3 + 0.7 * L / 0.35; };
 const safeYield = id => stBase(id) * lvl(id) * RECH[seasonIdx()] * (has("rech") ? 1.5 : 1);
-function stBase(id) { const n = NODES[id]; return n.prod * upProd("prod") * (n.region === "vert" ? 1.3 : 1); }
+function stBase(id) { const n = NODES[id]; return n.prod * upProd("prod") * (n.region === "vert" ? 1.3 : n.region === "agenais" && n.src === "riviere" ? 1.2 : 1); }
 function stFactor(id) {
   const n = NODES[id], s = seasonIdx();
   let f = 1;
   if (n.src === "riviere" && !(has("s3") && s === 1)) f *= SEASONS[s].river;
   if (n.region === "quercy" && s === 1) f *= 0.7;
+  if (n.region === "lot" && n.src === "nappe" && s === 1) f *= 0.75;
   if (turbOut(id) > NTU_BAD) f *= 0.4;
   if (eventOn("nitrates", id)) f *= 0.5;
   if (n.src === "riviere" && eventOn("secheresse")) f *= 0.75;
@@ -1225,7 +1391,8 @@ const BIGS = [
 const bigAdd = id => BIGS.reduce((a, b) => a + (b.town === id && (b.s < 0 || b.s === seasonIdx()) ? b.add : 0), 0);
 function demandMult(id) {
   let m = season().dem + bigAdd(id);
-  if (NODES[id].region === "pourpre" && seasonIdx() === 1) m *= 1.15;
+  if ((NODES[id].region === "pourpre" || NODES[id].region === "quercyblanc") && seasonIdx() === 1) m *= 1.15;
+  if (NODES[id].region === "correze") m *= 1.1;
   if (eventOn("canicule")) m *= 1.3;
   if (eventOn("secheresse")) m *= 0.9;
   return m;
@@ -2093,13 +2260,15 @@ const svg = $("map");
 let vb = { x: 950, y: 700, w: 800 }, anim = null;
 let showFlow = false, showPres = false, suppressClick = false, hintTarget = null;
 let AR = 0.7; // hauteur / largeur de la vue
+{ const _a = applyVB; applyVB = function () { _a(); const m = $("map"); if (m) { m.classList.toggle("far", vb.w > 1500); m.classList.toggle("mid", vb.w > 800); } }; }
 const isMob = () => matchMedia("(max-width: 1000px), (max-height: 600px)").matches;
 let drLvl = 0, swiped = false;
-function peekPx() { if (!isMob() || document.body.classList.contains("no-side")) return 0; return [128, innerHeight * 0.46, innerHeight * 0.86][drLvl] || 0; }
+function peekPx() { if (!isMob() || document.body.classList.contains("no-side")) return 0; return [112, innerHeight * 0.46, innerHeight * 0.86][drLvl] || 0; }
 function bounds() {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   state.regions.forEach(id => { const v = REG[id].view; x0 = Math.min(x0, v[0]); y0 = Math.min(y0, v[1]); x1 = Math.max(x1, v[2]); y1 = Math.max(y1, v[3]); });
   x0 -= 40; y0 -= 40; x1 += 40; y1 += 40;
+  const c = { x0, y0, x1, y1 };
   /* laisse la place aux menus flottants (pupitre à droite, indicateurs en haut) */
   const mb = $("mapbox"), W = mb.clientWidth || 1, Hh = mb.clientHeight || 1, cs = getComputedStyle(document.body);
   const fx = Math.min(0.6, (parseFloat(cs.getPropertyValue("--sidew")) || 0) / W), fy = Math.min(0.4, ((parseFloat(cs.getPropertyValue("--toph")) || 0) + 44) / Hh);
@@ -2107,14 +2276,17 @@ function bounds() {
   x1 += (x1 - x0) * fx / (1 - fx); { const bh = y1 - y0; y0 -= bh * fy / (1 - fy); y1 += bh * fb / (1 - fb); }
   let w = x1 - x0, h = y1 - y0;
   if (w / h < 1 / AR) { const nw = h / AR; x0 -= (nw - w) / 2; w = nw; } else { const nh = w * AR; y0 -= (nh - h) / 2; h = nh; }
-    return { x: x0, y: y0, w, h };
+  return { x: x0, y: y0, w, h, c, fx, fy, fb };
 }
 function applyVB() {
   const B = bounds();
   vb.w = Math.max(300, Math.min(B.w, vb.w));
   const h = vb.w * AR;
-  vb.x = Math.max(B.x, Math.min(B.x + B.w - vb.w, vb.x));
-  vb.y = Math.max(B.y, Math.min(B.y + B.h - h, vb.y));
+  { /* la vue ne peut pas quitter le territoire débloqué (zone visible = hors menus) */
+    const c = B.c, wv = vb.w * (1 - B.fx), ty = h * B.fy, bb = h * B.fb, cl = (v, lo, hi) => hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
+    vb.x = cl(vb.x, c.x0, c.x1 - wv);
+    vb.y = cl(vb.y, c.y0 - ty, c.y1 - h + bb);
+  }
   svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${h.toFixed(1)}`);
   nsCur = Math.max(0.35, Math.min(2.6, Math.pow(vb.w / 1000, 0.7) * Math.pow(820 / Math.max(300, svg.clientWidth || 820), 0.6)));
   svg.style.setProperty("--ns", nsCur.toFixed(3));
@@ -2306,7 +2478,8 @@ function updateLeakMarks() {
 function spawnLeak(force) {
   const cand = Object.keys(state.pipes).filter(p => !state.leaks.includes(p) && !state.hidden.some(h => h.eid === p) && unlocked(EDGE_BY_ID[p].a) && unlocked(EDGE_BY_ID[p].b));
   if (cand.length && (force || state.played > 40)) {
-    const w = cand.map(p => ((NODES[EDGE_BY_ID[p].a].region === "blanc" || NODES[EDGE_BY_ID[p].b].region === "blanc") ? 2 : 1) * wear(p));
+    const leakW = id => { const r = NODES[id].region; return r === "blanc" ? 2 : r === "duras" ? 1.6 : 1; };
+    const w = cand.map(p => Math.max(leakW(EDGE_BY_ID[p].a), leakW(EDGE_BY_ID[p].b)) * wear(p));
     let r = Math.random() * w.reduce((a, b) => a + b, 0), id = cand[0];
     for (let i = 0; i < cand.length; i++) { r -= w[i]; if (r <= 0) { id = cand[i]; break; } }
     const e = EDGE_BY_ID[id];
@@ -2590,7 +2763,7 @@ const openSet = new Set(["t-ap", "s-prod", "w-stock", "e-ap", "pipes-b"]);
 const openBox = k => openSet.has(k) ? "open" : "";
 const S = (k, t) => `<details class="box" data-k="${k}" ${openBox(k)}><summary>${t}</summary><div class="bx">`;
 const X = "</div></details>";
-document.addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.k) d.open ? openSet.add(d.dataset.k) : openSet.delete(d.dataset.k); }, true);
+document.addEventListener("toggle", e => { const d = e.target; if (d.open && d.parentElement && d.parentElement.id === "dock") [...d.parentElement.children].forEach(o => { if (o !== d && o.tagName === "DETAILS" && o.open) o.open = false; }); if (d.dataset && d.dataset.k) d.open ? openSet.add(d.dataset.k) : openSet.delete(d.dataset.k); }, true);
 const stopBtn = id => state.stop[id]
   ? `<button class="act primary" data-act="stopst" data-id="${id}" type="button"><span class="t">Remettre la station en service<span class="d">Station arrêtée : elle ne produit rien et ne coûte rien</span></span><span class="c">Démarrer</span></button>`
   : `<button class="act" data-act="stopst" data-id="${id}" type="button"><span class="t">Mettre la station à l'arrêt<span class="d">Plus de production, plus d'énergie ni de chlore à payer</span></span><span class="c">Arrêter</span></button>`;
