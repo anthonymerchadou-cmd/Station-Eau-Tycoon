@@ -2264,9 +2264,9 @@ let AR = 0.7; // hauteur / largeur de la vue
 const isMob = () => matchMedia("(max-width: 1000px), (max-height: 600px)").matches;
 let drLvl = 0, swiped = false;
 function peekPx() { if (!isMob() || document.body.classList.contains("no-side")) return 0; return [112, innerHeight * 0.46, innerHeight * 0.86][drLvl] || 0; }
-function bounds() {
+function bounds(onlyUnlocked) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  state.regions.forEach(id => { const v = REG[id].view; x0 = Math.min(x0, v[0]); y0 = Math.min(y0, v[1]); x1 = Math.max(x1, v[2]); y1 = Math.max(y1, v[3]); });
+  (onlyUnlocked ? state.regions : REGIONS.map(r => r.id)).forEach(id => { const v = REG[id].view; x0 = Math.min(x0, v[0]); y0 = Math.min(y0, v[1]); x1 = Math.max(x1, v[2]); y1 = Math.max(y1, v[3]); });
   x0 -= 40; y0 -= 40; x1 += 40; y1 += 40;
   const c = { x0, y0, x1, y1 };
   /* laisse la place aux menus flottants (pupitre à droite, indicateurs en haut) */
@@ -2325,10 +2325,11 @@ function placeFogLabels(h) {
     });
   });
 }
-function fitAll(animate) {
-  const B = bounds();
+function fitAll(animate, onlyUnlocked) {
+  const B = bounds(onlyUnlocked);
   if (animate) anim = { x: B.x, y: B.y, w: B.w }; else { vb = { x: B.x, y: B.y, w: B.w }; applyVB(); }
 }
+const fitUnlocked = animate => fitAll(animate, true);
 function stepAnim() {
   if (!anim) return;
   const k = 0.1;
@@ -2668,7 +2669,7 @@ function unlockRegion(id) {
   state.money -= r.cost; state.regions.push(id);
   computeComps();
   toast("Nouvelle concession : " + r.name, "La carte s'agrandit. Rends ce territoire autonome avant de le relier aux autres.", "big");
-  fitAll(true);
+  fitUnlocked(true);
   sel = { kind: "region", id }; panelSig = ""; showTab("tab-sel"); refresh(true);
 }
 function checkAutonomy() {
@@ -3274,7 +3275,7 @@ function importCode(txt) {
   try { obj = JSON.parse(txt.startsWith(XPFX) ? decodeURIComponent(escape(atob(txt.slice(XPFX.length)))) : txt); } catch (e) { obj = null; }
   if (!obj || typeof obj !== "object" || !obj.built || typeof obj.money !== "number") return false;
   const was = state; load(obj); sel = { kind: "node", id: "domme" }; panelSig = upSig = alertSig = budSig = ""; lastHint = "";
-  computeComps(); drawLeaks(); drawMarks(); scheduleLeak(); scheduleDrop(); scheduleEvent(); scheduleFault(); fitAll(false); save(); refresh(true);
+  computeComps(); drawLeaks(); drawMarks(); scheduleLeak(); scheduleDrop(); scheduleEvent(); scheduleFault(); fitUnlocked(false); save(); refresh(true);
   if ($("p-diff")) wirePrefs();
   toast("Partie importée", `Trésorerie ${eur(state.money)} · ${state.regions.length} territoire${state.regions.length > 1 ? "s" : ""}.`, "good");
   return true;
@@ -3473,7 +3474,7 @@ function wire() {
     zone.innerHTML = `<span>Tout effacer ?</span><button class="ghost danger" id="r-yes" type="button">Oui, recommencer</button><button class="ghost" id="r-no" type="button">Annuler</button>`;
     $("r-yes").onclick = () => {
       state = fresh(); sel = { kind: "node", id: "domme" }; panelSig = upSig = alertSig = "";
-      computeComps(); drawLeaks(); drawMarks(); scheduleLeak(); scheduleDrop(); scheduleEvent(); scheduleFault(); fitAll(false); save(); showReset(); refresh(true);
+      computeComps(); drawLeaks(); drawMarks(); scheduleLeak(); scheduleDrop(); scheduleEvent(); scheduleFault(); fitUnlocked(false); save(); showReset(); refresh(true);
       toast("Nouvelle concession", "Tu repars avec le forage et le château d'eau de Domme.");
     };
     $("r-no").onclick = showReset;
@@ -3498,7 +3499,7 @@ function start(data) {
     }
   }
   scheduleLeak(); scheduleDrop(); scheduleEvent(); scheduleFault();
-  wire(); fitAll(false); drawLeaks(); simStep(STEP); refresh(true); requestAnimationFrame(loop);
+  wire(); fitUnlocked(false); drawLeaks(); simStep(STEP); refresh(true); requestAnimationFrame(loop);
 }
 if (window.claude?.hot?.snapshot) window.claude.hot.snapshot(() => ({ state }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
