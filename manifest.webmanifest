@@ -1,6 +1,6 @@
 {
-  "name": "Station d'Eau Tycoon",
-  "short_name": "Station d'Eau",
+  "name": "Aquaduc",
+  "short_name": "Aquaduc",
   "lang": "fr",
   "description": "Jeu de gestion de réseaux d'eau potable en Dordogne",
   "start_url": "./",

@@ -1,4 +1,4 @@
-/* Station d'Eau Tycoon : fonctionnement hors ligne.
+/* Aquaduc : fonctionnement hors ligne.
    Page : réseau d'abord (pour recevoir les mises à jour), cache si hors ligne.
    Autres fichiers (police, relief, icônes) : cache d'abord, rafraîchi en arrière-plan. */
 const CACHE = "station-eau-v2";
