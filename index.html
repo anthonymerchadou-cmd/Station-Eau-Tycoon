@@ -2418,31 +2418,17 @@ function applyVB() {
 }
 /* étiquettes des territoires verrouillés : toujours dans la partie visible */
 function placeFogLabels(h) {
-  const todo = [];
-  REGIONS.forEach((r, idx) => {
-    const F = fogEls[r.id]; if (!F || state.regions.includes(r.id)) return;
-    let sx = 0, sy = 0, n = 0;
-    for (let i = 0; i < 14; i++) for (let j = 0; j < 10; j++) {
-      const x = vb.x + (i + .5) / 14 * vb.w, y = vb.y + (j + .5) / 10 * h;
-      if (inPoly(x, y, r.poly)) { sx += x; sy += y; n++; }
-    }
-    const vis = n >= 4;
+  /* les noms des territoires verrouillés restent fixés à leur point sur la carte */
+  const ns = nsCur;
+  REGIONS.forEach(r => {
+    const F = fogEls[r.id]; if (!F) return;
+    const lx = r.lbl[0], ly = r.lbl[1];
+    const vis = !state.regions.includes(r.id) && lx > vb.x - 200 * ns && lx < vb.x + vb.w + 200 * ns && ly > vb.y - 60 * ns && ly < vb.y + h + 60 * ns;
     F.t.style.display = F.s.style.display = vis ? "" : "none";
-    if (vis) todo.push({ F, idx, n, cx: sx / n, cy: sy / n });
-  });
-  todo.sort((a, b) => a.cy - b.cy || b.idx - a.idx);
-  const placed = [], ns = nsCur, pad = 14 * ns;
-  todo.forEach(L => {
-    let { cx, cy } = L, anchor = "middle";
-    L.F.t.classList.toggle("sm", L.n < 30);
-    if (cx > vb.x + vb.w * .78) { anchor = "end"; cx = vb.x + vb.w - pad; }
-    else if (cx < vb.x + vb.w * .22) { anchor = "start"; cx = vb.x + pad; }
-    cy = Math.max(vb.y + h * .2, Math.min(vb.y + h * .86, cy));
-    const left = anchor === "end" ? cx - 300 * ns : anchor === "start" ? cx : cx - 150 * ns;
-    for (let k = 0; k < 6 && placed.some(P => Math.abs(P.y - cy) < 58 * ns && left < P.l + 300 * ns && P.l < left + 300 * ns); k++) cy += 62 * ns;
-    placed.push({ y: cy, l: left });
-    [[L.F.t, -10], [L.F.s, 20]].forEach(([el, dy]) => {
-      el.setAttribute("x", cx.toFixed(1)); el.setAttribute("y", (cy + dy * ns).toFixed(1)); el.setAttribute("text-anchor", anchor);
+    if (!vis) return;
+    F.t.classList.toggle("sm", vb.w > 1500);
+    [[F.t, -10], [F.s, 20]].forEach(([el, dy]) => {
+      el.setAttribute("x", lx); el.setAttribute("y", (ly + dy * ns).toFixed(1)); el.setAttribute("text-anchor", "middle");
     });
   });
 }
